@@ -134,7 +134,7 @@ function extrasLines(label, text) {
   const lead = `${label}: `;
   return wrapGlued(lead + text, BODY_CHARS).map((line, i) => {
     if (i === 0 && line.startsWith(lead.trimEnd())) {
-      return `<tspan class="lb">${esc(lead)}</tspan>${esc(line.slice(lead.length))}`;
+      return `<tspan class="lb">${esc(line.slice(0, lead.length))}</tspan>${esc(line.slice(lead.length))}`;
     }
     return esc(line);
   });
@@ -153,7 +153,7 @@ export function renderSlot(slot, opts) {
   rows.push(`<text class="nm" x="${TEXT_X}" y="${nameY.toFixed(1)}">${esc(name)}</text>`);
   let y = nameY + 8;
 
-  for (const line of wrapText(desc, BODY_CHARS)) {
+  for (const line of wrapGlued(desc, BODY_CHARS)) {
     y += BODY_LINE;
     text('body', y, esc(line));
   }

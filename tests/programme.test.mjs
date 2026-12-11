@@ -94,20 +94,23 @@ for fam, p in json.loads(sys.argv[1]).items():
 print(json.dumps(out))
 `;
 const HAVE_VENV = existsSync(venvPython);
-const metrics = HAVE_VENV
-  ? JSON.parse(
-      execFileSync(
-        venvPython,
-        ['-I', '-c', PY, JSON.stringify(Object.fromEntries(Object.entries(FONT_FILES).map(([k, f]) => [k, path.join(root, 'assets', 'fonts', f)])))],
-        { encoding: 'utf8' },
-      ),
-    )
-  : null;
+// Loaded on first use, inside the tests that measure, so a broken venv fails only those tests.
+let metricsCache = null;
+function getMetrics() {
+  metricsCache ??= JSON.parse(
+    execFileSync(
+      venvPython,
+      ['-I', '-c', PY, JSON.stringify(Object.fromEntries(Object.entries(FONT_FILES).map(([k, f]) => [k, path.join(root, 'assets', 'fonts', f)])))],
+      { encoding: 'utf8' },
+    ),
+  );
+  return metricsCache;
+}
 const SKIP_WIDTH = HAVE_VENV ? false : 'skipped: .venv missing (create it with scripts/subset-fonts.sh)';
 
 // Width of a string in one family at one size (kerning ignored, letter-spacing added).
 function widthOf(str, family, size, spacing = 0) {
-  const m = metrics[family];
+  const m = getMetrics()[family];
   let units = 0;
   for (const ch of str) {
     const adv = m.adv[String(ch.codePointAt(0))];
@@ -236,34 +239,59 @@ test('chip lines joined with a space rebuild chips joined with " · "; none is l
   }
 });
 
-test('no desc, extras or chip line starts with the "·" separator', () => {
-  // Built so plain wrapping WOULD put "·" first on a line: "Why: " + 41 chars = 46, and a 47-char chip.
-  const edge = {
-    ...content.slots[0],
-    extras: [{ label: 'Why', text: `${'y'.repeat(41)} · tail words after the separator` }],
-    chips: ['A'.repeat(47), 'B'],
-  };
-  const edged = renderSlot(edge);
-  assert.ok(exLines(edged).length >= 2 && chipLines(edged).length >= 2);
-  for (const svg of [...Object.values(slots), edged]) {
+test('no desc, extras or chip line starts with the "·" separator, and the edge cases wrap as designed', () => {
+  const base = content.slots[0];
+  // Fits: "Why: " + 38 chars + " ·" = 45 <= 46, so line 1 really is "Why: <word> ·".
+  const word38 = 'y'.repeat(38);
+  const fits = renderSlot({ ...base, extras: [{ label: 'Why', text: `${word38} · tail words after the separator` }] });
+  const fitsLines = exLines(fits);
+  assert.equal(fitsLines[0], `Why: ${word38} ·`);
+  assert.ok(fitsLines.length >= 2);
+  assert.equal(fitsLines.join(' '), `Why: ${word38} · tail words after the separator`);
+  // Plain wrapping would start line 2 with "·" ("Why: " + 40 chars = 45, and " ·" needs 47); gluing moves the word.
+  const word40 = 'y'.repeat(40);
+  const pushed = renderSlot({ ...base, extras: [{ label: 'Why', text: `${word40} · tail words after the separator` }] });
+  const pushedLines = exLines(pushed);
+  assert.equal(pushedLines[0], 'Why:');
+  assert.equal(pushedLines[1], `${word40} ·`);
+  assert.equal(pushedLines.join(' '), `Why: ${word40} · tail words after the separator`);
+  // Chips: "A*22 · B*22" is 47 chars, so a plain wrap would start line 2 with "·"; glued, "B" moves down.
+  const chipSvg = renderSlot({ ...base, chips: ['A'.repeat(22), 'B'.repeat(22), 'C'] });
+  const cl = chipLines(chipSvg);
+  assert.deepEqual(cl, [`${'A'.repeat(22)} ·`, `${'B'.repeat(22)} · C`]);
+  assert.equal(cl.join(' '), ['A'.repeat(22), 'B'.repeat(22), 'C'].join(' · '));
+  // Desc goes through the same gluing.
+  const descSvg = renderSlot({ ...base, desc: `${'d'.repeat(44)} · tail` });
+  assert.ok(bodyLines(descSvg).length >= 2);
+  assert.equal(bodyLines(descSvg).join(' '), `${'d'.repeat(44)} · tail`);
+
+  for (const svg of [...Object.values(slots), fits, pushed, chipSvg, descSvg]) {
     for (const l of [...bodyLines(svg), ...exLines(svg), ...chipLines(svg)]) assert.doesNotMatch(l, /^\s*·/, l);
   }
+  for (const svg of [fits, pushed, descSvg]) {
+    for (const l of [...bodyLines(svg), ...exLines(svg)]) assert.ok(l.length <= BODY_CHARS, `${l.length}: ${l}`);
+  }
+  for (const l of chipLines(chipSvg)) assert.ok(l.length <= CHIP_CHARS, `${l.length}: ${l}`);
   // the DAGUI extras really do contain " · " that can land at a wrap point
   assert.ok(exLines(slots.dagui).join(' ').includes(' · '));
 });
 
+const MEASURED_MIN = 40; // currently 43: four names, desc, extras and chip lines
 test(
   'measured: every desc, extras and chip line, and the name, ends inside x = 582 at its real font and size',
   { skip: SKIP_WIDTH },
   () => {
+    let measured = 0;
     for (const [key, svg] of Object.entries(slots)) {
       for (const el of textEls(svg).filter((e) => e.cls.includes('body') || isChip(e) || e.cls.includes('nm'))) {
         const end = xOf(el) + lineWidth(svg, el);
         assert.ok(end <= TEXT_LIMIT, `${key}: "${el.text}" ends at ${end.toFixed(1)}`);
+        measured++;
       }
       const tm = textEls(svg).find((e) => e.cls.includes('tm'));
       assert.ok(lineWidth(svg, tm) <= 84 - 8, `${key}: time wider than its box`);
     }
+    assert.ok(measured >= MEASURED_MIN, `only measured ${measured} lines`);
   },
 );
 
