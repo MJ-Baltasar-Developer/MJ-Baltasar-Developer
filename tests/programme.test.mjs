@@ -154,11 +154,14 @@ test('every slot contains its time and every word of every extras text', () => {
   }
 });
 
+// "Label:" followed by a space, or by the end of the line (a long first word can leave the label alone).
+const startsWithLabel = (line, label) => line === `${label}:` || line.startsWith(`${label}: `);
+
 test('each extras label appears bold with a colon, then its text', () => {
   for (const s of content.slots) {
     const svg = slots[s.slug];
     for (const x of s.extras) {
-      assert.ok(texts(svg).some((t) => t.startsWith(`${x.label}: `)), `${s.slug}: "${x.label}: "`);
+      assert.ok(texts(svg).some((t) => startsWithLabel(t, x.label)), `${s.slug}: "${x.label}:" then a space or the line end`);
       assert.ok(svg.includes(`>${x.label}: </tspan>`) || svg.includes(`>${x.label}:</tspan>`), `${s.slug}: bold tspan for ${x.label}`);
     }
     assert.match(svg, /<tspan\b[^>]*class="lb"/);
@@ -223,7 +226,7 @@ test('extras lines joined with a space rebuild "label: text" for every extras en
     const lines = exLines(slots[s.slug]);
     const paragraphs = [];
     for (const l of lines) {
-      if (paragraphs.length < s.extras.length && l.startsWith(`${s.extras[paragraphs.length].label}: `)) paragraphs.push([l]);
+      if (paragraphs.length < s.extras.length && startsWithLabel(l, s.extras[paragraphs.length].label)) paragraphs.push([l]);
       else paragraphs.at(-1).push(l);
     }
     assert.equal(paragraphs.length, s.extras.length, s.slug);
@@ -260,10 +263,12 @@ test('no desc, extras or chip line starts with the "·" separator, and the edge 
   const cl = chipLines(chipSvg);
   assert.deepEqual(cl, [`${'A'.repeat(22)} ·`, `${'B'.repeat(22)} · C`]);
   assert.equal(cl.join(' '), ['A'.repeat(22), 'B'.repeat(22), 'C'].join(' · '));
-  // Desc goes through the same gluing.
-  const descSvg = renderSlot({ ...base, desc: `${'d'.repeat(44)} · tail` });
-  assert.ok(bodyLines(descSvg).length >= 2);
-  assert.equal(bodyLines(descSvg).join(' '), `${'d'.repeat(44)} · tail`);
+  // Desc goes through the same gluing. "w*10 d*34" is 45 chars and " ·" would make 47 > 46, so plain
+  // wrapping would start line 2 with "·"; glued, the last word moves down with it.
+  const descText = `${'w'.repeat(10)} ${'d'.repeat(34)} · tail`;
+  const descSvg = renderSlot({ ...base, desc: descText });
+  assert.deepEqual(bodyLines(descSvg), ['w'.repeat(10), `${'d'.repeat(34)} · tail`]);
+  assert.equal(bodyLines(descSvg).join(' '), descText);
 
   for (const svg of [...Object.values(slots), fits, pushed, chipSvg, descSvg]) {
     for (const l of [...bodyLines(svg), ...exLines(svg), ...chipLines(svg)]) assert.doesNotMatch(l, /^\s*·/, l);
@@ -276,7 +281,11 @@ test('no desc, extras or chip line starts with the "·" separator, and the edge 
   assert.ok(exLines(slots.dagui).join(' ').includes(' · '));
 });
 
-const MEASURED_MIN = 40; // currently 43: four names, desc, extras and chip lines
+// Every name, desc line, extras line and chip line of every slot (currently 47).
+const MEASURED_MIN = content.slots.reduce(
+  (n, s) => n + 1 + bodyLines(slots[s.slug]).length + exLines(slots[s.slug]).length + chipLines(slots[s.slug]).length,
+  0,
+);
 test(
   'measured: every desc, extras and chip line, and the name, ends inside x = 582 at its real font and size',
   { skip: SKIP_WIDTH },
@@ -291,7 +300,7 @@ test(
       const tm = textEls(svg).find((e) => e.cls.includes('tm'));
       assert.ok(lineWidth(svg, tm) <= 84 - 8, `${key}: time wider than its box`);
     }
-    assert.ok(measured >= MEASURED_MIN, `only measured ${measured} lines`);
+    assert.equal(measured, MEASURED_MIN, `measured ${measured} lines, expected ${MEASURED_MIN}`);
   },
 );
 

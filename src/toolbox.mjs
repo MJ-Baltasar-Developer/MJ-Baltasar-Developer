@@ -19,7 +19,7 @@ const RIGHT = 580; // 560 units of row, 20 units from the card edge on each side
 
 // Space Mono's advance is 612/1000 em for every glyph (read with fontTools); the tests measure
 // the real font, so a change of font file shows up there.
-const ADVANCE = 0.612;
+export const ADVANCE = 0.612;
 
 const BADGE_SIZE = 18; // 600-wide blocks shrink to ~0.55x on phones, so the plan's 16 is too small
 const BADGE_H = 34;
@@ -77,6 +77,48 @@ const badgeWidth = (item) => Math.ceil(textWidth(String(item), BADGE_SIZE) + 2 *
 
 // ---- toolbox ----------------------------------------------------------------------------
 
+const ROW_W = RIGHT - LEFT; // 560
+
+// Split widths into rows, in order, within ROW_W. First a greedy pass finds how many rows the group
+// needs; then the best split into that many rows is chosen: the narrowest widest row, and among
+// those the one with the smallest sum of squared row widths (so no stray single badge at the end
+// when a more even split fits). Returns the number of badges in each row.
+function splitRows(widths) {
+  const n = widths.length;
+  const rowWidth = (a, b) => widths.slice(a, b).reduce((sum, w) => sum + w, 0) + BADGE_GAP * (b - a - 1);
+  let rows = 1;
+  let used = -BADGE_GAP;
+  for (const w of widths) {
+    if (used + BADGE_GAP + w > ROW_W) {
+      rows++;
+      used = w;
+    } else used += BADGE_GAP + w;
+  }
+  if (rows === 1) return [n];
+  // best[k][i]: best way to put the first i badges in k rows, as { max, sq, cut }
+  const best = Array.from({ length: rows + 1 }, () => Array(n + 1).fill(null));
+  best[0][0] = { max: 0, sq: 0, cut: 0 };
+  for (let k = 1; k <= rows; k++) {
+    for (let i = k; i <= n; i++) {
+      for (let j = k - 1; j < i; j++) {
+        const prev = best[k - 1][j];
+        const rw = rowWidth(j, i);
+        if (!prev || rw > ROW_W) continue;
+        const cand = { max: Math.max(prev.max, rw), sq: prev.sq + rw * rw, cut: j };
+        const cur = best[k][i];
+        if (!cur || cand.max < cur.max || (cand.max === cur.max && cand.sq < cur.sq)) best[k][i] = cand;
+      }
+    }
+  }
+  const counts = [];
+  for (let k = rows, i = n; k >= 1; k--) {
+    const { cut } = best[k][i];
+    counts.unshift(i - cut);
+    i = cut;
+  }
+  return counts;
+}
+
 export function renderToolbox(groups) {
   const parts = [];
   let y = PAD_TOP;
@@ -94,13 +136,23 @@ export function renderToolbox(groups) {
     }
     y += LABEL_H + LABEL_GAP;
 
+    const widths = items.map(badgeWidth);
+    for (const [i, w] of widths.entries()) {
+      if (w > ROW_W) throw new Error(`toolbox badge "${items[i]}" is ${w} wide, more than the ${ROW_W} a row holds`);
+    }
+    const rowCounts = splitRows(widths);
     let x = LEFT;
-    for (const item of items) {
-      const w = badgeWidth(item);
-      if (x > LEFT && x + w > RIGHT) {
+    let left = rowCounts[0]; // badges still to place on the current row
+    let row = 0;
+    for (const [i, item] of items.entries()) {
+      const w = widths[i];
+      if (left === 0) {
+        row++;
+        left = rowCounts[row];
         x = LEFT;
         y += BADGE_H + ROW_GAP;
       }
+      left--;
       const { fill, stroke } = BADGE_FILLS[n++ % BADGE_FILLS.length];
       const ty = BADGE_H / 2 + BADGE_SIZE * 0.35;
       parts.push(

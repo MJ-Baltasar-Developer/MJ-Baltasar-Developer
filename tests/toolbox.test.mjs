@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { renderToolbox, renderSignoff } from '../src/toolbox.mjs';
+import { renderToolbox, renderSignoff, ADVANCE } from '../src/toolbox.mjs';
 import { checkSvg } from '../src/svg.mjs';
 import { content } from '../src/content.mjs';
 
@@ -183,6 +183,65 @@ test('long rows wrap: many items never push a badge past 580 and rows do not ove
   assert.deepEqual(checkSvg(svg), []);
 });
 
+// Badges of one group, split into rows by their y, as { text, w } lists.
+function rowsByGroup(svg, grps) {
+  const bs = badges(svg);
+  let k = 0;
+  return grps.map((g) => {
+    const mine = bs.slice(k, (k += g.items.length));
+    const ys = [...new Set(mine.map((b) => b.y))];
+    return ys.map((y) => mine.filter((b) => b.y === y));
+  });
+}
+const rowW = (ws) => ws.reduce((a, b) => a + b, 0) + 10 * (ws.length - 1);
+// Smallest possible widest row over every in-order split of widths into `rows` rows (brute force).
+function bestMax(ws, rows) {
+  if (rows === 1) return rowW(ws);
+  let best = Infinity;
+  for (let i = 1; i <= ws.length - rows + 1; i++) best = Math.min(best, Math.max(rowW(ws.slice(0, i)), bestMax(ws.slice(i), rows - 1)));
+  return best;
+}
+
+test('rows are balanced: the widest row is the narrowest any in-order split into that many rows allows', () => {
+  const stress = [
+    { group: 'Five', items: ['aaaaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccccc', 'dddddddddddddddddddddddd', 'e'] },
+    { group: 'Mixed', items: ['Rust', 'TypeScript', 'JavaScript', 'Python', 'C++', 'SQL', 'Yjs (real-time collaboration)', 'x'] },
+  ];
+  for (const [svg, grps] of [[toolbox, groups], [renderToolbox(stress), stress]]) {
+    rowsByGroup(svg, grps).forEach((rows, gi) => {
+      const flat = rows.flat();
+      assert.deepEqual(flat.map((b) => b.text), grps[gi].items, 'order kept');
+      const widest = Math.max(...rows.map((r) => rowW(r.map((b) => b.w))));
+      assert.ok(widest <= 560, `${grps[gi].group}: ${widest}`);
+      assert.equal(widest, bestMax(flat.map((b) => b.w), rows.length), `${grps[gi].group}: rows ${rows.map((r) => r.length).join('+')}`);
+    });
+  }
+});
+
+test('no multi-row group ends on a single badge when a more even split fits', () => {
+  // greedy filling gives 4 + 1 here; 3 + 2 fits and is the even one
+  const stress = [{ group: 'Five', items: ['aaaaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccccc', 'dddddddddddddddddddddddd', 'e'] }];
+  const [rows] = rowsByGroup(renderToolbox(stress), stress);
+  assert.ok(rows.length >= 2);
+  assert.ok(rows.at(-1).length >= 2, `last row has ${rows.at(-1).length}: ${rows.map((r) => r.length).join('+')}`);
+  // the real toolbox: rows per group are 3+3, 3+2, 4+2, 2 and 4
+  const real = rowsByGroup(toolbox, groups).map((rs) => rs.map((r) => r.length));
+  assert.deepEqual(real, [[3, 3], [3, 2], [4, 2], [2], [4]]);
+  for (const rs of real) if (rs.length >= 2) assert.ok(rs.at(-1) >= 2, rs.join('+'));
+});
+
+test('a single badge wider than 560 throws a clear error', () => {
+  assert.throws(() => renderToolbox([{ group: 'G', items: ['ok', 'z'.repeat(60)] }]), /"z{60}".*wide.*560/);
+  assert.doesNotThrow(() => renderToolbox([{ group: 'G', items: ['z'.repeat(45)] }])); // 45 chars is 530 wide
+});
+
+test("the monospace advance the layout assumes is pinned at 0.612 em (the measured test checks it against the font)", () => {
+  assert.equal(ADVANCE, 0.612);
+  // 10 chars at 18 px: ceil(10 * 18 * 0.612 + 2 * 14) = 139
+  const [b] = badges(renderToolbox([{ group: 'G', items: ['abcdefghij'] }]));
+  assert.equal(b.w, 139);
+});
+
 test('the real toolbox: badges in a row share a top, rows are in order, and no two badges overlap', () => {
   const bs = badges(toolbox);
   for (let i = 0; i < bs.length; i++) {
@@ -282,6 +341,13 @@ test('sign-off is 600 x 60 and its one text is exactly the line without diamonds
   assert.equal(renderSignoff('◆ A & B ◆').includes('◆'), false);
   assert.deepEqual(texts(renderSignoff('◆ A & B ◆')), ['A & B']);
   assert.ok(renderSignoff('◆ A & B ◆').includes('A &amp; B'));
+});
+
+test('sign-off strips every diamond, including inner ones, and survives a diamonds-only line', () => {
+  assert.deepEqual(texts(renderSignoff('A ◆ B ◆ C')), ['A B C']);
+  const only = renderSignoff('◆ ◆◆ ◆');
+  assert.equal(only.includes('◆'), false);
+  assert.deepEqual(texts(only).map((t) => t.trim()), ['']);
 });
 
 test('sign-off has exactly two diamond shapes, one each side of the text', () => {
