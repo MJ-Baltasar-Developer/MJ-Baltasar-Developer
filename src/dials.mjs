@@ -115,7 +115,7 @@ export function renderDials(stats) {
   if (stats === null || typeof stats !== 'object') throw new TypeError('renderDials needs { projects, releases, languages }');
   for (const { key } of GAUGES) {
     if (!isCount(stats[key])) {
-      throw new TypeError(`renderDials: ${key} must be a non-negative integer, got ${JSON.stringify(stats[key])}`);
+      throw new TypeError(`renderDials: ${key} must be a non-negative integer, got ${typeof stats[key] === 'bigint' ? `${stats[key]}n` : JSON.stringify(stats[key])}`);
     }
   }
 

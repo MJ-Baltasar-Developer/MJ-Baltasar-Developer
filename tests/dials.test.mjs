@@ -73,11 +73,14 @@ test('input validation throws on missing, negative, fractional and non-number va
     true, 5n, Number.MAX_SAFE_INTEGER + 1,
   ];
   for (const key of Object.keys(stats)) {
-    assert.throws(() => renderDials({ ...stats, [key]: undefined }), TypeError, `${key} missing`);
-    for (const v of bad) assert.throws(() => renderDials({ ...stats, [key]: v }), TypeError, `${key}=${String(v)}`);
+    const msg = /must be a non-negative integer/;
+    assert.throws(() => renderDials({ ...stats, [key]: undefined }), { name: 'TypeError', message: msg }, `${key} missing`);
+    for (const v of bad) {
+      assert.throws(() => renderDials({ ...stats, [key]: v }), { name: 'TypeError', message: msg }, `${key}=${String(v)}`);
+    }
     const absent = { ...stats };
     delete absent[key];
-    assert.throws(() => renderDials(absent), TypeError, `${key} absent`);
+    assert.throws(() => renderDials(absent), { name: 'TypeError', message: msg }, `${key} absent`);
   }
   for (const input of [undefined, null, 5, 'x']) assert.throws(() => renderDials(input), TypeError);
   assert.doesNotThrow(() => renderDials({ projects: 0, releases: 0, languages: 0 }));
