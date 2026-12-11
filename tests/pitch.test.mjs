@@ -107,6 +107,15 @@ test('pitch scan-line stripe is static, faint and inside the card', () => {
   const { w, h } = box(pitch);
   const r = nums(pitch, /<rect\b[^>]*class="stripes"[^>]*>/);
   assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= w && r.y + r.height <= h);
+  // ... and inside the card's inner stroke edge (half the stroke width in from the card path)
+  const card = nums(pitch, /<rect\b[^>]*class="card"[^>]*>/);
+  const inset = card.sw / 2;
+  assert.ok(r.x >= card.x + inset, `left ${r.x} < ${card.x + inset}`);
+  assert.ok(r.y >= card.y + inset, `top ${r.y} < ${card.y + inset}`);
+  assert.ok(r.x + r.width <= card.x + card.width - inset, `right ${r.x + r.width}`);
+  assert.ok(r.y + r.height <= card.y + card.height - inset, `bottom ${r.y + r.height}`);
+  const rx = (re) => Number(/\brx="([\d.]+)"/.exec(re.exec(pitch)[0])[1]);
+  assert.ok(rx(/<rect\b[^>]*class="stripes"[^>]*>/) <= rx(/<rect\b[^>]*class="card"[^>]*>/) - inset, 'stripe rx');
 });
 
 // ---- pills ----
@@ -156,6 +165,9 @@ test('each plain pill has its own icon and none of the other icons; the live pil
   }
   assert.ok(rendered.open.includes('#1a7a2a'));
   assert.doesNotMatch(rendered.email, /#1a7a2a/);
+  for (const key of ['email', 'linkedin', 'portfolio']) {
+    assert.doesNotMatch(rendered[key], /#1a7a2a|class="dot"/, `${key} has no green dot`);
+  }
   assert.match(rendered.open, /<circle\b[^>]*class="dot"/);
 });
 
