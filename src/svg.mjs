@@ -63,7 +63,7 @@ function parse(svg) {
   for (const m of svg.matchAll(TAG_RE)) {
     const [, styleBody, closing, name, attrText, selfClose] = m;
     if (styleBody !== undefined) {
-      css.push(styleBody);
+      css.push(styleBody.replace(/\/\*[\s\S]*?\*\//g, ''));
       continue;
     }
     if (!name) continue;
@@ -90,6 +90,26 @@ function* walk(node) {
 }
 
 const hasText = (node) => node.name === 'text' || node.children.some(hasText);
+
+// CSS with every @keyframes block removed (brace-matched), so only ordinary rules remain.
+function stripKeyframes(css) {
+  let out = '';
+  let last = 0;
+  const re = /@keyframes\s+[\w-]+\s*\{/g;
+  let m;
+  while ((m = re.exec(css))) {
+    out += css.slice(last, m.index);
+    let depth = 1;
+    let i = re.lastIndex;
+    for (; i < css.length && depth > 0; i++) {
+      if (css[i] === '{') depth++;
+      else if (css[i] === '}') depth--;
+    }
+    last = i;
+    re.lastIndex = i;
+  }
+  return out + css.slice(last);
+}
 
 // Animation names whose first (0% / from) frame sets opacity:0.
 function hiddenFirstFrameKeyframes(css) {
@@ -149,20 +169,30 @@ function hasHiddenFirstFrame(svg) {
     if (hidden && hasText(node)) return true;
   }
 
+  // SMIL opacity animations whose first value is 0, on an element that holds text.
+  for (const node of all) {
+    if (node.name !== 'animate' || node.attrs.attributeName !== 'opacity') continue;
+    if (!node.parent || !hasText(node.parent)) continue;
+    const first = node.attrs.values !== undefined ? node.attrs.values.split(';')[0] : node.attrs.from;
+    if (first !== undefined && first.trim() !== '' && Number(first) === 0) return true;
+  }
+
+  // Ordinary CSS rules (not keyframes) that set opacity:0 on a selector matching text.
+  const rules = [...stripKeyframes(css).matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+  const hiddenSelectors = [];
+  for (const rule of rules) {
+    if (HIDDEN_STYLE.test(rule[2])) hiddenSelectors.push(...rule[1].split(','));
+  }
+
   // Animations that start at opacity 0 and are applied to text (or a group holding text).
   const hiddenNames = hiddenFirstFrameKeyframes(css);
-  if (hiddenNames.size === 0) return false;
-  const cssNoKeyframes = css.replace(/@keyframes\s+[\w-]+\s*\{/g, '{');
-  const animatedSelectors = [];
-  for (const rule of cssNoKeyframes.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    if (animationNames(rule[2]).some((n) => hiddenNames.has(n))) {
-      for (const sel of rule[1].split(',')) animatedSelectors.push(sel);
-    }
+  for (const rule of rules) {
+    if (animationNames(rule[2]).some((n) => hiddenNames.has(n))) hiddenSelectors.push(...rule[1].split(','));
   }
   for (const node of all) {
     if (!hasText(node)) continue;
     if (animationNames(node.attrs.style || '').some((n) => hiddenNames.has(n))) return true;
-    if (animatedSelectors.some((sel) => matchesSelector(node, sel))) return true;
+    if (hiddenSelectors.some((sel) => matchesSelector(node, sel))) return true;
   }
   return false;
 }
@@ -183,7 +213,7 @@ export function checkSvg(svg) {
   if (/<foreignObject\b/i.test(svg)) problems.push('foreignObject');
   if (hasExternalRef(svg)) problems.push('external-ref');
   if (!/<title>\s*[^<\s][^<]*<\/title>/i.test(svg)) problems.push('no-title');
-  if (!/prefers-reduced-motion/.test(svg)) problems.push('no-reduced-motion');
+  if (!/prefers-reduced-motion\s*:\s*reduce[\s\S]*?animation\s*:\s*none/.test(svg)) problems.push('no-reduced-motion');
   if (new TextEncoder().encode(svg).length > MAX_BYTES) problems.push('too-big');
   if (hasHiddenFirstFrame(svg)) problems.push('hidden-first-frame');
   return problems;

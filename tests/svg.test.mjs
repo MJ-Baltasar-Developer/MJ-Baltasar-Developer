@@ -116,3 +116,173 @@ test('checkSvg flags a missing reduced-motion rule as no-reduced-motion', () => 
   assert.ok(problems.includes('no-reduced-motion'));
   assert.ok(!problems.includes('no-title'));
 });
+
+// ---- Task 1 review fixes ------------------------------------------------
+
+const flagged = (s, problem = 'hidden-first-frame') => checkSvg(s).includes(problem);
+const bytes = (s) => new TextEncoder().encode(s).length;
+
+test('esc leaves middle dot, curly quotes, apostrophe-like ’ and em dash unchanged', () => {
+  assert.equal(esc('· “ ” ’ —'), '· “ ” ’ —');
+});
+
+test('wrapText returns [] for empty text', () => {
+  assert.deepEqual(wrapText('', 10), []);
+});
+
+test('wrapText collapses repeated spaces', () => {
+  assert.deepEqual(wrapText('a    b  c', 10), ['a b c']);
+});
+
+test('wrapText gives a long first word its own line', () => {
+  assert.deepEqual(wrapText('verylongword a b', 5), ['verylongword', 'a b']);
+});
+
+test('wrapText gives a long last word its own line', () => {
+  assert.deepEqual(wrapText('a b verylongword', 5), ['a b', 'verylongword']);
+});
+
+test('svgDoc emits exactly one <style> element', () => {
+  const s = svgDoc({ width: 600, height: 100, title: 'T', fonts: ['Bungee', 'Josefin Sans'], css: '', body: '' });
+  assert.equal(s.match(/<style\b/g).length, 1);
+});
+
+test('svgDoc emits one @font-face per requested family', () => {
+  const s = svgDoc({ width: 600, height: 100, title: 'T', fonts: ['Bungee', 'Josefin Sans'], css: '', body: '' });
+  assert.equal(s.match(/@font-face/g).length, 2);
+  assert.ok(s.includes("font-family:'Bungee'"));
+  assert.ok(s.includes("font-family:'Josefin Sans'"));
+});
+
+test('svgDoc carries the reduced-motion rule verbatim', () => {
+  const s = svgDoc({ width: 600, height: 100, title: 'T', fonts: [], css: '', body: '' });
+  assert.ok(s.includes('@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }'));
+});
+
+test('svgDoc sets width, height and viewBox', () => {
+  const s = svgDoc({ width: 600, height: 100, title: 'T', fonts: [], css: '', body: '' });
+  assert.ok(s.includes('width="600"'));
+  assert.ok(s.includes('height="100"'));
+  assert.ok(s.includes('viewBox="0 0 600 100"'));
+});
+
+test('svgDoc with a data: font is not flagged as an external ref', () => {
+  const s = svgDoc({ width: 600, height: 100, title: 'T', fonts: ['Bungee'], css: '', body: '<text x="1" y="5">hi</text>' });
+  assert.ok(!checkSvg(s).includes('external-ref'), checkSvg(s).join(','));
+});
+
+test('checkSvg flags xlink:href to an external URL as external-ref', () => {
+  assert.ok(flagged(wrap('<image xlink:href="https://x" width="1" height="1"/>'), 'external-ref'));
+});
+
+test('checkSvg flags the attribute form opacity="0" on a group holding text', () => {
+  assert.ok(flagged(wrap('<g opacity="0"><text x="1" y="2">hi</text></g>')));
+});
+
+test('checkSvg does not flag opacity="0.5" on a group holding text', () => {
+  assert.ok(!flagged(wrap('<g opacity="0.5"><text x="1" y="2">hi</text></g>')));
+});
+
+test('checkSvg flags from{opacity:0} applied to text', () => {
+  const css = '@keyframes f{from{opacity:0}to{opacity:1}} .t{animation:f 1s}';
+  assert.ok(flagged(wrap('<text class="t" x="1" y="2">hi</text>', { css })));
+});
+
+test('checkSvg flags a 0%,100% selector list that sets opacity:0', () => {
+  const css = '@keyframes f{0%,100%{opacity:0}50%{opacity:1}} .t{animation:f 1s}';
+  assert.ok(flagged(wrap('<text class="t" x="1" y="2">hi</text>', { css })));
+});
+
+test('checkSvg flags a hidden keyframes name set through animation-name:', () => {
+  const css = '@keyframes f{0%{opacity:0}100%{opacity:1}} .t{animation-name:f;animation-duration:1s}';
+  assert.ok(flagged(wrap('<text class="t" x="1" y="2">hi</text>', { css })));
+});
+
+test('checkSvg flags a hidden keyframes name applied through an inline style animation', () => {
+  const css = '@keyframes f{0%{opacity:0}100%{opacity:1}}';
+  assert.ok(flagged(wrap('<text style="animation:f 1s" x="1" y="2">hi</text>', { css })));
+});
+
+test('checkSvg flags a CSS opacity:0 rule whose selector matches text (case A)', () => {
+  const css = '.line{opacity:0;animation:in .6s forwards} @keyframes in{to{opacity:1}}';
+  assert.ok(flagged(wrap('<text class="line" x="1" y="2">hi</text>', { css })));
+});
+
+test('checkSvg flags a CSS opacity:0 rule whose selector matches a group holding text (case A)', () => {
+  const css = '.line{opacity:0;animation:in .6s forwards} @keyframes in{to{opacity:1}}';
+  assert.ok(flagged(wrap('<g class="line"><text x="1" y="2">hi</text></g>', { css })));
+});
+
+test('checkSvg does not flag a CSS opacity:0 rule on a shape with no text (case A)', () => {
+  const css = '.dot{opacity:0}';
+  const body = '<rect class="dot" width="5" height="5"/><text x="1" y="50">hi</text>';
+  assert.ok(!flagged(wrap(body, { css })));
+});
+
+test('checkSvg does not flag a CSS opacity:0.5 rule on text (case A)', () => {
+  const css = '.line{opacity:0.5}';
+  assert.ok(!flagged(wrap('<text class="line" x="1" y="2">hi</text>', { css })));
+});
+
+test('checkSvg strips CSS comments so a keyframe with a leading comment is still found (case B)', () => {
+  const css = '@keyframes f{/*c*/ 0%{opacity:0}} .t{animation:f 1s}';
+  assert.ok(flagged(wrap('<text class="t" x="1" y="2">hi</text>', { css })));
+});
+
+test('checkSvg ignores a commented-out opacity:0 rule (case B)', () => {
+  const css = '/* .t{opacity:0} */';
+  assert.ok(!flagged(wrap('<text class="t" x="1" y="2">hi</text>', { css })));
+});
+
+test('checkSvg flags a SMIL opacity animate with values="0;1" on text (case C)', () => {
+  const body = '<text x="1" y="2">hi<animate attributeName="opacity" values="0;1" dur="1s"/></text>';
+  assert.ok(flagged(wrap(body)));
+});
+
+test('checkSvg flags a SMIL opacity animate with values="0.0;1" on text (case C)', () => {
+  const body = '<text x="1" y="2">hi<animate attributeName="opacity" values="0.0;1" dur="1s"/></text>';
+  assert.ok(flagged(wrap(body)));
+});
+
+test('checkSvg flags a SMIL opacity animate with from="0" on text (case C)', () => {
+  const body = '<text x="1" y="2">hi<animate attributeName="opacity" from="0" to="1" dur="1s"/></text>';
+  assert.ok(flagged(wrap(body)));
+});
+
+test('checkSvg flags a SMIL opacity animate with from="0" on a group that contains text (case C)', () => {
+  const body = '<g><text x="1" y="2">hi</text><animate attributeName="opacity" from="0" to="1" dur="1s"/></g>';
+  assert.ok(flagged(wrap(body)));
+});
+
+test('checkSvg does not flag a SMIL opacity animate with values="1;0" (case C)', () => {
+  const body = '<text x="1" y="2">hi<animate attributeName="opacity" values="1;0" dur="1s"/></text>';
+  assert.ok(!flagged(wrap(body)));
+});
+
+test('checkSvg does not flag a SMIL values="0;1" animate on a rect with no text (case C)', () => {
+  const body = '<rect width="5" height="5"><animate attributeName="opacity" values="0;1" dur="1s"/></rect><text x="1" y="50">hi</text>';
+  assert.ok(!flagged(wrap(body)));
+});
+
+test('checkSvg requires the reduced-motion rule, not just the phrase (case D)', () => {
+  const problems = checkSvg(wrap('<text x="1" y="5">hi</text>', { rm: false, css: '/* prefers-reduced-motion */' }));
+  assert.ok(problems.includes('no-reduced-motion'));
+});
+
+test('checkSvg accepts a reduced-motion rule that sets animation:none (case D)', () => {
+  const css = '@media (prefers-reduced-motion: reduce){.a{animation:none}}';
+  const problems = checkSvg(wrap('<text x="1" y="5">hi</text>', { rm: false, css }));
+  assert.ok(!problems.includes('no-reduced-motion'));
+});
+
+test('checkSvg measures too-big in bytes: 60000 em dashes (180000 bytes) is too-big', () => {
+  assert.ok(flagged(wrap('<text x="1" y="2">' + '—'.repeat(60000) + '</text>'), 'too-big'));
+});
+
+test('checkSvg does not flag a document of exactly 150000 bytes as too-big', () => {
+  const head = wrap('<text x="1" y="5">hi</text><!--');
+  const pad = 150000 - bytes(head + '-->');
+  const s = head + 'a'.repeat(pad) + '-->';
+  assert.equal(bytes(s), 150000);
+  assert.ok(!flagged(s, 'too-big'));
+});
