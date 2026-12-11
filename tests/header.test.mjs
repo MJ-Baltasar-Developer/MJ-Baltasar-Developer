@@ -23,8 +23,8 @@ test('header passes checkSvg', () => {
 
 test('header has a 900 x 300 viewBox', () => {
   assert.match(svg, /viewBox="0 0 900 300"/);
-  assert.match(svg, /width="900"/);
-  assert.match(svg, /height="300"/);
+  assert.match(svg, /<svg\b[^>]*\bwidth="900"/);
+  assert.match(svg, /<svg\b[^>]*\bheight="300"/);
 });
 
 test('header has feTurbulence grain and CSS keyframes', () => {
@@ -61,6 +61,39 @@ test('name and its shadow are plain text layers with no filter', () => {
   assert.ok(nameTexts.filter(([, a]) => /aria-hidden="true"/.test(a)).length >= 1);
 });
 
+test('the red shadow text comes before the cream name and is offset from it', () => {
+  const layers = [...svg.matchAll(/<text\b([^>]*)>\s*MJ BALTASAR\s*<\/text>/g)].map(([, a]) => ({
+    x: Number(/\bx="([\d.]+)"/.exec(a)[1]),
+    y: Number(/\by="([\d.]+)"/.exec(a)[1]),
+    fill: /\bfill="(#[0-9a-f]{6})"/i.exec(a)?.[1],
+  }));
+  const red = layers.findIndex((l) => l.fill === '#b8412c');
+  const cream = layers.findIndex((l) => l.fill === '#f3e7cf');
+  assert.ok(red >= 0, 'red shadow layer');
+  assert.ok(cream >= 0, 'cream name layer');
+  assert.ok(red < cream, 'shadow must be drawn first so the cream name sits on top');
+  assert.ok(layers[red].x > layers[cream].x && layers[red].y > layers[cream].y, 'shadow is offset down and right');
+});
+
+test('the starburst has 30 rays', () => {
+  const d = /<path d="([^"]+)"/.exec(svg)[1];
+  assert.equal((d.match(/M0 0/g) || []).length, 30);
+  assert.equal((d.match(/Z/g) || []).length, 30);
+});
+
+test('cabinet and rim colours are used on the frame', () => {
+  assert.match(svg, /<rect\b[^>]*fill="#3a2a20"[^>]*stroke="#6b4a33"/);
+});
+
+test('the ON AIR group blinks every 1.2 s', () => {
+  assert.match(svg, /\.air\{[^}]*animation:blink 1\.2s\b/);
+  const g = /<g class="air">([\s\S]*?)<\/g>/.exec(svg);
+  assert.ok(g, 'a group with class air');
+  assert.ok(g[1].includes('>ON AIR</text>'), 'the air group holds the ON AIR text');
+  assert.match(g[1], /<circle\b[^>]*fill="#b8412c"/);
+  assert.ok(!svg.includes('#e23b2a'), 'off-palette red');
+});
+
 test('no CSS filter or text-shadow is applied to text classes', () => {
   assert.ok(!/text-shadow/.test(svg));
   for (const [, attrs] of svg.matchAll(/<text\b([^>]*)>/g)) assert.ok(!/filter\s*[=:]/.test(attrs), attrs);
@@ -73,7 +106,11 @@ test('ON AIR dot is a drawn circle, not a glyph', () => {
 
 test('the ON AIR blink starts visible', () => {
   assert.match(svg, /@keyframes blink/);
-  assert.doesNotMatch(svg, /@keyframes blink\s*\{\s*(0%|from)[^}]*opacity\s*:\s*0/);
+  const kf = /@keyframes blink\s*\{([\s\S]*?\})\s*\}/.exec(svg);
+  assert.ok(kf, 'blink keyframes');
+  assert.doesNotMatch(kf[1], /(?:^|[}\s])(?:0%|from)\s*[,{][^}]*opacity\s*:\s*0/);
+  assert.match(kf[1], /70%\s*\{opacity:1\}/);
+  assert.match(kf[1], /71%,100%\s*\{opacity:0\}/);
   assert.deepEqual(checkSvg(svg).filter((p) => p === 'hidden-first-frame'), []);
 });
 
@@ -81,9 +118,9 @@ test('text is ASCII only (fits the embedded font subsets)', () => {
   for (const t of texts()) assert.match(t, /^[\x20-\x7e]+$/, t);
 });
 
-test('embeds only the three fonts the header uses', () => {
+test('embeds only the four font faces the header uses', () => {
   const faces = [...svg.matchAll(/@font-face\{font-family:'([^']+)'/g)].map((m) => m[1]).sort();
-  assert.deepEqual(faces, ['Bungee', 'Righteous', 'Space Mono']);
+  assert.deepEqual(faces, ['Bungee', 'Righteous', 'Space Mono', 'Space Mono Bold']);
   const used = new Set([...svg.matchAll(/font-family:\s*'([^']+)'/g)].map((m) => m[1]));
   for (const f of used) assert.ok(faces.includes(f), f);
 });

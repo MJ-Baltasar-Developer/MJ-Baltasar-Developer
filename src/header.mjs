@@ -20,7 +20,7 @@ const C = {
 // Average advance width as a fraction of the font size, measured in Chromium. Used only
 // to size the title pill around its text (there is no layout engine in a build script).
 const RIGHTEOUS_EM = 0.515;
-const KICKER_SIZE = 21;
+const KICKER_SIZE = 24;
 const KICKER_SPACING = 0.3 * KICKER_SIZE;
 const NAME_SIZE = 80;
 const TITLE_SIZE = 30;
@@ -42,8 +42,8 @@ const CSS = `
 .air{animation:blink 1.2s step-end infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes roll{to{transform:translateY(300px)}}
-@keyframes blink{50%{opacity:0}}
-.kick{font-family:'Space Mono';font-size:${KICKER_SIZE}px;letter-spacing:${KICKER_SPACING}px;fill:${C.mustard}}
+@keyframes blink{70%{opacity:1}71%,100%{opacity:0}}
+.kick{font-family:'Space Mono Bold';font-size:${KICKER_SIZE}px;letter-spacing:${KICKER_SPACING}px;fill:${C.mustard}}
 .nm{font-family:'Bungee';font-size:${NAME_SIZE}px}
 .ttl{font-family:'Righteous';font-size:${TITLE_SIZE}px;fill:${C.navy}}
 .onair{font-family:'Space Mono';font-weight:400;font-size:20px;letter-spacing:1px;fill:${C.cream}}
@@ -56,9 +56,9 @@ export function renderHeader({ name, kicker, title }) {
 
   const pillW = Math.round(String(title).length * TITLE_SIZE * RIGHTEOUS_EM + 52);
   const pillH = 48;
-  const pillY = 194;
-  const nameY = 170;
-  const kickY = 92;
+  const pillY = 186;
+  const nameY = 162;
+  const kickY = 84;
   // letter-spacing adds a trailing gap after the last letter; shift to keep the line centred
   const kickX = CX + KICKER_SPACING / 2;
 
@@ -80,14 +80,15 @@ export function renderHeader({ name, kicker, title }) {
 <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="44" ry="38" fill="${C.cabinet}" stroke="${C.rim}" stroke-width="4"/>
 <g clip-path="url(#glass)">
 <rect x="14" y="14" width="${W - 28}" height="${H - 28}" fill="url(#screen)"/>
-<g transform="translate(${CX} ${H / 2})"><g class="burst"><path d="${burstPath()}" fill="${C.cream}" fill-opacity="0.07"/></g></g>
+<!-- translate sets the rotation centre portably; do not remove -->
+<g transform="translate(${CX} ${H / 2})"><g class="burst"><path d="${burstPath()}" fill="${C.cream}" fill-opacity="0.06"/></g></g>
 <text class="kick" x="${kickX}" y="${kickY}" text-anchor="middle">${k}</text>
 <text class="nm" aria-hidden="true" x="${CX + 8}" y="${nameY + 8}" text-anchor="middle" fill="#000" fill-opacity="0.4">${n}</text>
 <text class="nm" aria-hidden="true" x="${CX + 4}" y="${nameY + 4}" text-anchor="middle" fill="${C.red}">${n}</text>
 <text class="nm" x="${CX}" y="${nameY}" text-anchor="middle" fill="${C.cream}">${n}</text>
 <rect x="${CX - pillW / 2}" y="${pillY}" width="${pillW}" height="${pillH}" rx="${pillH / 2}" fill="${C.orange}"/>
 <text class="ttl" x="${CX}" y="${pillY + 33}" text-anchor="middle">${t}</text>
-<g class="air"><circle cx="752" cy="48" r="7" fill="#e23b2a"/><text class="onair" x="768" y="55">ON AIR</text></g>
+<g class="air"><circle cx="752" cy="48" r="7" fill="${C.red}"/><text class="onair" x="768" y="55">ON AIR</text></g>
 <rect x="0" y="-300" width="${W}" height="600" fill="url(#lines)" class="scan"/>
 <rect x="14" y="14" width="${W - 28}" height="${H - 28}" fill="#fff" filter="url(#grain)" opacity="0.22" style="mix-blend-mode:overlay"/>
 <rect x="14" y="14" width="${W - 28}" height="${H - 28}" fill="url(#vignette)"/>
@@ -98,7 +99,7 @@ export function renderHeader({ name, kicker, title }) {
     height: H,
     title: `${name}: ${title}`,
     desc: `Animated 1960s TV title card. ${kicker}, ${name}, ${title}. ON AIR.`,
-    fonts: ['Bungee', 'Righteous', 'Space Mono'],
+    fonts: ['Bungee', 'Righteous', 'Space Mono', 'Space Mono Bold'],
     css: CSS,
     body,
   });
