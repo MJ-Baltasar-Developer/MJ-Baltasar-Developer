@@ -5,6 +5,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { fontFace } from '../src/fonts.mjs';
+import { venvPython } from './venv.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const FAMILIES = {
@@ -33,16 +34,15 @@ test('fontFace with an unknown family throws', () => {
   assert.throws(() => fontFace('Comic Sans'), /unknown font/i);
 });
 
-const venvPython = path.join(root, '.venv', 'bin', 'python');
 const PY = `
-import json, sys
+import json, os, sys
 from fontTools.ttLib import TTFont
 paths = json.loads(sys.argv[1])
 chars = [chr(c) for c in json.loads(sys.argv[2])]
 out = {}
 for p in paths:
     cmap = TTFont(p).getBestCmap()
-    out[p.rsplit('/', 1)[-1]] = [c for c in chars if ord(c) not in cmap]
+    out[os.path.basename(p)] = [c for c in chars if ord(c) not in cmap]
 print(json.dumps(out))
 `;
 

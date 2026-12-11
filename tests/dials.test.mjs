@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { renderDials, fullScale, restAngle } from '../src/dials.mjs';
 import { checkSvg } from '../src/svg.mjs';
+import { venvPython } from './venv.mjs';
 
 const bytes = (s) => new TextEncoder().encode(s).length;
 const unesc = (s) =>
@@ -236,7 +237,6 @@ test('the needle pivots on its own origin and the last two ticks are mustard, no
 // ---- label fit, measured with the real Space Mono (skipped without the venv, like the other font tests) ----
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const venvPython = path.join(root, '.venv', 'bin', 'python');
 const PY = `
 import json, sys
 from fontTools.ttLib import TTFont

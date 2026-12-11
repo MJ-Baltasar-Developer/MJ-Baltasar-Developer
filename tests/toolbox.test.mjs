@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { renderToolbox, renderSignoff, ADVANCE } from '../src/toolbox.mjs';
 import { checkSvg } from '../src/svg.mjs';
 import { content } from '../src/content.mjs';
+import { venvPython } from './venv.mjs';
 
 const bytes = (s) => new TextEncoder().encode(s).length;
 const unesc = (s) =>
@@ -83,7 +84,6 @@ const RIGHT_LIMIT = 580;
 // ---- real glyph advances, loaded on first use (a broken venv fails only the measuring tests) ----
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const venvPython = path.join(root, '.venv', 'bin', 'python');
 const PY = `
 import json, sys
 from fontTools.ttLib import TTFont

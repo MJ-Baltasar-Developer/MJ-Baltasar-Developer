@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { renderProgrammeTitle, renderSlot, renderPlayStrip } from '../src/programme.mjs';
 import { checkSvg, wrapText } from '../src/svg.mjs';
 import { content } from '../src/content.mjs';
+import { venvPython } from './venv.mjs';
 
 const bytes = (s) => new TextEncoder().encode(s).length;
 const unesc = (s) =>
@@ -74,7 +75,6 @@ const moss = slots['moss-run'];
 // ---- real glyph advances, read once per font with fontTools (same call style as fonts.test.mjs) ----
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const venvPython = path.join(root, '.venv', 'bin', 'python');
 const FONT_FILES = {
   'Bungee': 'bungee.woff2',
   'Righteous': 'righteous.woff2',
