@@ -1,5 +1,5 @@
-import { writeFileSync, renameSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { writeFileSync, renameSync, rmSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { collectStats, makeFetchJson } from '../src/stats.mjs';
 import { renderDials } from '../src/dials.mjs';
 import { checkSvg } from '../src/svg.mjs';
@@ -14,13 +14,19 @@ export async function updateDials({ fetchJson, user = USER, outFile = OUT, rende
   const problems = checkSvg(svg);
   if (problems.length) throw new Error(`dials.svg failed checkSvg: ${problems.join(', ')}`);
   const tmp = `${outFile}.tmp`;
-  writeFileSync(tmp, svg);
-  renameSync(tmp, outFile); // atomic swap: readers never see a half-written file
+  try {
+    writeFileSync(tmp, svg);
+    renameSync(tmp, outFile); // atomic swap: readers never see a half-written file
+  } catch (err) {
+    rmSync(tmp, { force: true }); // don't leave a stray tmp file behind
+    throw err;
+  }
   return stats;
 }
 
 // Run only when executed directly (npm run dials), not when imported by tests.
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+// realpath on both sides so a symlinked path still matches.
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   try {
     const stats = await updateDials({ fetchJson: makeFetchJson(process.env.GITHUB_TOKEN) });
     console.log(`dials updated: ${JSON.stringify(stats)}`);

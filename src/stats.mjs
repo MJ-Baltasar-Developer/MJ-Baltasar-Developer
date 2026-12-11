@@ -18,6 +18,8 @@ export async function collectStats(fetchJson, user, { exclude = [] } = {}) {
   const repos = await fetchJson(`/users/${user}/repos?per_page=100&type=owner`);
   if (!Array.isArray(repos)) throw new Error('unexpected repos response from GitHub');
   const own = repos.filter((r) => !r.fork && !r.private && !exclude.includes(r.name));
+  // An empty list would draw zero dials and overwrite the good ones; refuse instead.
+  if (own.length === 0) throw new Error(`GitHub lists no public repos for ${user}; refusing to draw zero dials`);
 
   const [releaseLists, languageMaps] = await Promise.all([
     Promise.all(own.map((r) => fetchJson(`/repos/${user}/${r.name}/releases?per_page=100`))),

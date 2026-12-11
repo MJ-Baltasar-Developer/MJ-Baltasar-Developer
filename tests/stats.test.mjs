@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { collectStats, makeFetchJson } from '../src/stats.mjs';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { updateDials } from '../scripts/update-dials.mjs';
@@ -45,6 +45,13 @@ test('excluded repos (the profile repo) are not counted or fetched', async () =>
 test('rejects when any releases call fails', async () => {
   const map = { ...BASE, [`/repos/${U}/b/releases?per_page=100`]: new Error('GitHub 502') };
   await assert.rejects(collectStats(fakeFetch(map), U), /502/);
+});
+
+test('rejects when GitHub lists no public repos', async () => {
+  const onlyForks = { ...BASE, [`/users/${U}/repos?per_page=100&type=owner`]: [repo('c', { fork: true })] };
+  await assert.rejects(collectStats(fakeFetch(onlyForks), U), /no public repos/);
+  const none = { ...BASE, [`/users/${U}/repos?per_page=100&type=owner`]: [] };
+  await assert.rejects(collectStats(fakeFetch(none), U), /no public repos/);
 });
 
 test('rejects on a non-array repos response', async () => {
@@ -95,6 +102,25 @@ test('updateDials leaves the old file alone when GitHub fails', async () => {
   const map = { ...BASE, [`/repos/${U}/a/languages`]: new Error('GitHub 403') };
   await assert.rejects(updateDials({ fetchJson: fakeFetch(map), user: U, outFile }), /403/);
   assert.equal(readFileSync(outFile, 'utf8'), OLD);
+});
+
+test('updateDials leaves out the profile repo from the count', async () => {
+  const outFile = tempOut();
+  const map = { ...BASE, [`/users/${U}/repos?per_page=100&type=owner`]: [repo('a'), repo(U)] };
+  const stats = await updateDials({ fetchJson: fakeFetch(map), user: U, outFile });
+  assert.equal(stats.projects, 1);
+});
+
+test('updateDials removes its tmp file when the final rename fails', async () => {
+  // outFile is an existing directory, so renameSync(tmp, outFile) must fail
+  const outFile = mkdtempSync(join(tmpdir(), 'dials-dir-'));
+  try {
+    await assert.rejects(updateDials({ fetchJson: fakeFetch(BASE), user: U, outFile }));
+    assert.equal(existsSync(`${outFile}.tmp`), false);
+  } finally {
+    rmSync(outFile, { recursive: true, force: true });
+    rmSync(`${outFile}.tmp`, { force: true });
+  }
 });
 
 test('updateDials leaves the old file alone when the SVG fails checkSvg', async () => {
