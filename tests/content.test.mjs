@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { content } from '../src/content.mjs';
+import { forbiddenPattern } from './forbidden.mjs';
 
 const EMAIL = 'mjbaltasar0428@gmail.com';
 
@@ -108,7 +109,7 @@ test('toolbox includes the approved languages and excludes the removed ones', ()
 });
 
 test('no banned terms anywhere in the content', () => {
-  assert.doesNotMatch(JSON.stringify(content), new RegExp(Buffer.from('Ymljb2wtdXxiaXRjb2lufGxpZ2h0bmluZ3x4YnR8cGF5bWVudHxtb3JlaW5sYXd8YmFydXR6dQ==', 'base64').toString(), 'i'));
+  assert.doesNotMatch(JSON.stringify(content), forbiddenPattern);
 });
 
 test('no string has a newline or a double space', () => {

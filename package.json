@@ -5,6 +5,11 @@
   "scripts": {
     "test": "node --test \"tests/*.test.mjs\"",
     "build": "node scripts/build.mjs",
-    "dials": "node scripts/update-dials.mjs"
+    "dials": "node scripts/update-dials.mjs",
+    "shoot": "node scripts/shoot.mjs"
+  },
+  "devDependencies": {
+    "marked": "^18.4.1",
+    "playwright-core": "^1.66.0"
   }
 }
