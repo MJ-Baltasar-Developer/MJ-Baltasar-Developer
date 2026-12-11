@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { renderPitch, renderPill } from '../src/pitch.mjs';
+import { renderHeader } from '../src/header.mjs';
 import { checkSvg } from '../src/svg.mjs';
 import { content } from '../src/content.mjs';
 
@@ -11,6 +12,18 @@ const unesc = (s) =>
 // Visible text of every <text> element, in document order (unescaped).
 const texts = (svg) =>
   [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)].map((m) => unesc(m[1].replace(/<[^>]+>/g, '')));
+
+// Numeric attributes of the first element matching `re` (a tag regex).
+const nums = (svg, re) => {
+  const m = re.exec(svg);
+  assert.ok(m, `no element matches ${re}`);
+  const a = (n) => Number(new RegExp(`\\b${n}="(-?[\\d.]+)"`).exec(m[0])?.[1]);
+  return { x: a('x'), y: a('y'), width: a('width'), height: a('height'), sw: a('stroke-width') };
+};
+const box = (svg) => {
+  const [, w, h] = /viewBox="0 0 (\d+) (\d+)"/.exec(svg).map(Number);
+  return { w, h };
+};
 
 const pitch = renderPitch(content.pitch);
 const pills = {
@@ -35,11 +48,11 @@ test('pitch text reads back exactly as content.pitch', () => {
   assert.equal(texts(pitch).join(' '), content.pitch);
 });
 
-test('pitch font sizes are all >= 18 and Josefin Sans 20 is used', () => {
+test('pitch font sizes are all >= 18 and Josefin Sans 22 is used', () => {
   const sizes = [...pitch.matchAll(/font-size\s*[:=]\s*"?([\d.]+)/g)].map((m) => Number(m[1]));
   assert.ok(sizes.length > 0, 'no font-size found');
   for (const s of sizes) assert.ok(s >= 18, `font-size ${s} < 18`);
-  assert.ok(sizes.includes(20));
+  assert.ok(sizes.includes(22));
   assert.match(pitch, /font-family:\s*'Josefin Sans'/);
 });
 
@@ -57,6 +70,43 @@ test('pitch is 600 wide, with a height that grows with the line count', () => {
 test('pitch embeds only the font it uses', () => {
   const faces = [...pitch.matchAll(/font-family:'([^']+)';src/g)].map((m) => m[1]);
   assert.deepEqual(faces, ['Josefin Sans']);
+});
+
+test('pitch card rect, stroke included, lies inside the viewBox', () => {
+  const { w, h } = box(pitch);
+  const r = nums(pitch, /<rect\b[^>]*class="card"[^>]*>/);
+  assert.equal(r.sw, 3);
+  assert.ok(r.x - r.sw / 2 >= 0, `left ${r.x - r.sw / 2}`);
+  assert.ok(r.y - r.sw / 2 >= 0, `top ${r.y - r.sw / 2}`);
+  assert.ok(r.x + r.width + r.sw / 2 <= w, `right ${r.x + r.width + r.sw / 2}`);
+  assert.ok(r.y + r.height + r.sw / 2 <= h, `bottom ${r.y + r.height + r.sw / 2}`);
+});
+
+test('every pitch <text> has a font-size >= 22', () => {
+  const css = pitch.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const els = [...pitch.matchAll(/<text\b([^>]*)>/g)];
+  assert.ok(els.length > 0, 'no <text> in pitch');
+  for (const [, attrs] of els) {
+    const inline = /font-size\s*[:=]\s*"?([\d.]+)/.exec(attrs);
+    const cls = /class="([^"]+)"/.exec(attrs)?.[1].split(/\s+/) ?? [];
+    let size = inline ? Number(inline[1]) : undefined;
+    for (const c of cls) {
+      const rule = new RegExp(`\\.${c}\\{[^}]*font-size:\\s*([\\d.]+)px`).exec(css);
+      if (rule) size = Number(rule[1]);
+    }
+    assert.ok(size !== undefined, `no font-size resolved for <text ${attrs}>`);
+    assert.ok(size >= 22, `font-size ${size} < 22`);
+  }
+});
+
+test('pitch scan-line stripe is static, faint and inside the card', () => {
+  assert.match(pitch, /<pattern id="lines" width="4" height="4"/);
+  const op = Number(/<pattern[^>]*>[\s\S]*?fill-opacity="([\d.]+)"/.exec(pitch)[1]);
+  assert.ok(op > 0 && op <= 0.06, `stripe opacity ${op}`);
+  assert.doesNotMatch(pitch, /@keyframes|<animate|<set\b|animation\s*:(?!\s*none)/);
+  const { w, h } = box(pitch);
+  const r = nums(pitch, /<rect\b[^>]*class="stripes"[^>]*>/);
+  assert.ok(r.x >= 0 && r.y >= 0 && r.x + r.width <= w && r.y + r.height <= h);
 });
 
 // ---- pills ----
@@ -90,16 +140,42 @@ test('pill icons are drawn shapes: no glyph characters inside any <text>', () =>
   }
 });
 
-test('the plain pills have different icons and the live pill has a green dot', () => {
+// Fingerprints of each drawn icon.
+const ICONS = {
+  email: /<rect x="1" y="-7" width="20" height="14"[^>]*>[\s\S]*?<path d="M2 -6 L11 1\.5 L20 -6"/, // envelope
+  portfolio: /<path d="M11 -11 L22 0 L11 11 L0 0 Z"/, // diamond
+  linkedin: /<rect x="0" y="-11" width="22" height="22"[^>]*>\s*<text class="in"[^>]*>in<\/text>/, // "in" box
+};
+
+test('each plain pill has its own icon and none of the other icons; the live pill has a green dot', () => {
+  for (const [key, re] of Object.entries(ICONS)) {
+    assert.match(rendered[key], re, `${key} has its icon`);
+    for (const other of Object.keys(rendered)) {
+      if (other !== key) assert.doesNotMatch(rendered[other], re, `${key} icon leaked into ${other}`);
+    }
+  }
   assert.ok(rendered.open.includes('#1a7a2a'));
   assert.doesNotMatch(rendered.email, /#1a7a2a/);
-  assert.notEqual(rendered.email, rendered.linkedin);
-  assert.notEqual(rendered.email, rendered.portfolio);
-  assert.ok(texts(rendered.linkedin).includes('in'), 'LinkedIn icon has "in" text');
+  assert.match(rendered.open, /<circle\b[^>]*class="dot"/);
+});
+
+test('main pill rect, stroke included, lies inside the viewBox', () => {
+  for (const [key, svg] of Object.entries(rendered)) {
+    const { w, h } = box(svg);
+    const r = nums(svg, /<rect\b(?![^>]*class="shadow")[^>]*stroke-width="[\d.]+"[^>]*>/);
+    assert.ok(r.x - r.sw / 2 >= 0, `${key}: left`);
+    assert.ok(r.y - r.sw / 2 >= 0, `${key}: top`);
+    assert.ok(r.x + r.width + r.sw / 2 <= w, `${key}: right ${r.x + r.width + r.sw / 2} > ${w}`);
+    assert.ok(r.y + r.height + r.sw / 2 <= h, `${key}: bottom ${r.y + r.height + r.sw / 2} > ${h}`);
+  }
 });
 
 test('live pill blink matches the header and never starts hidden; only the dot blinks', () => {
-  assert.ok(rendered.open.includes('@keyframes blink{70%{opacity:1}71%,100%{opacity:0}}'));
+  const headerKeyframes = /@keyframes blink\{[^@]*?\}\}/.exec(
+    renderHeader(content),
+  );
+  assert.ok(headerKeyframes, 'header has a blink @keyframes');
+  assert.ok(rendered.open.includes(headerKeyframes[0]), `pill lacks header keyframes ${headerKeyframes[0]}`);
   assert.ok(rendered.open.includes('1.2s'));
   assert.doesNotMatch(rendered.open, /@keyframes[^{]*\{[^}]*(?:0%|from)\s*\{\s*opacity\s*:\s*0/);
   // exactly one animated element, and it is not a <text>

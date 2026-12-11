@@ -14,8 +14,8 @@ const C = {
 // ---- pitch ------------------------------------------------------------------------------
 
 const PITCH_W = 600;
-const PITCH_SIZE = 20;
-const PITCH_LINE = 32;
+const PITCH_SIZE = 22;
+const PITCH_LINE = 34;
 const PITCH_PAD = 26; // top and bottom
 const PITCH_CHARS = 46;
 
@@ -27,8 +27,15 @@ export function renderPitch(text) {
     .map((l, i) => `<text class="p" x="${PITCH_W / 2}" y="${(firstY + i * PITCH_LINE).toFixed(1)}" text-anchor="middle">${esc(l)}</text>`)
     .join('\n');
 
+  // Card inset by 1 unit so the stroke's outer edge stays inside the viewBox when scaled.
+  // The scan-line stripe is the header's 4-unit pattern at ~4% opacity: static, drawn as the
+  // fill of the card's own rounded shape (inside the stroke), so it is clipped to that shape.
+  const cardW = PITCH_W - 5;
+  const cardH = height - 5;
   const body = `
-<rect x="1.5" y="1.5" width="${PITCH_W - 3}" height="${height - 3}" rx="22" ry="22" fill="${C.navy}" stroke="${C.teal}" stroke-width="3"/>
+<defs><pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><rect y="2" width="4" height="2" fill="#000" fill-opacity="0.04"/></pattern></defs>
+<rect class="card" x="2.5" y="2.5" width="${cardW}" height="${cardH}" rx="22" ry="22" fill="${C.navy}" stroke="${C.teal}" stroke-width="3"/>
+<rect class="stripes" x="4" y="4" width="${PITCH_W - 8}" height="${height - 8}" rx="20.5" ry="20.5" fill="url(#lines)"/>
 ${rows}`.trim();
 
   return svgDoc({
