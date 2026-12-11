@@ -202,9 +202,14 @@ function bestMax(ws, rows) {
   return best;
 }
 
+// Five equal badges of 9 chars. Each is ceil(9 * 18 * 0.612 + 2 * 14) = ceil(127.144) = 128 wide, gap 10.
+// Four fit a row: 4 * 128 + 3 * 10 = 542 <= 560. Five do not: 5 * 128 + 4 * 10 = 680 > 560.
+// So greedy gives 4 + 1, and the even split 3 + 2 (widest row 3 * 128 + 2 * 10 = 404) is better.
+const FIVE = { group: 'Five', items: ['aaaaaaaaa', 'bbbbbbbbb', 'ccccccccc', 'ddddddddd', 'eeeeeeeee'] };
+
 test('rows are balanced: the widest row is the narrowest any in-order split into that many rows allows', () => {
   const stress = [
-    { group: 'Five', items: ['aaaaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccccc', 'dddddddddddddddddddddddd', 'e'] },
+    FIVE,
     { group: 'Mixed', items: ['Rust', 'TypeScript', 'JavaScript', 'Python', 'C++', 'SQL', 'Yjs (real-time collaboration)', 'x'] },
   ];
   for (const [svg, grps] of [[toolbox, groups], [renderToolbox(stress), stress]]) {
@@ -219,10 +224,10 @@ test('rows are balanced: the widest row is the narrowest any in-order split into
 });
 
 test('no multi-row group ends on a single badge when a more even split fits', () => {
-  // greedy filling gives 4 + 1 here; 3 + 2 fits and is the even one
-  const stress = [{ group: 'Five', items: ['aaaaaaaaaaaaaaaaaaaaaaaa', 'bbbbbbbbbbbbbbbbbbbbbbbb', 'cccccccccccccccccccccccc', 'dddddddddddddddddddddddd', 'e'] }];
-  const [rows] = rowsByGroup(renderToolbox(stress), stress);
-  assert.ok(rows.length >= 2);
+  // greedy filling gives 4 + 1 for FIVE (see above); an even split fits. 3 + 2 and 2 + 3 are mirror
+  // images here (same widest row, same sum of squares), and the DP returns the first one it reaches: 2 + 3.
+  const [rows] = rowsByGroup(renderToolbox([FIVE]), [FIVE]);
+  assert.deepEqual(rows.map((r) => r.length), [2, 3]);
   assert.ok(rows.at(-1).length >= 2, `last row has ${rows.at(-1).length}: ${rows.map((r) => r.length).join('+')}`);
   // the real toolbox: rows per group are 3+3, 3+2, 4+2, 2 and 4
   const real = rowsByGroup(toolbox, groups).map((rs) => rs.map((r) => r.length));
@@ -232,7 +237,16 @@ test('no multi-row group ends on a single badge when a more even split fits', ()
 
 test('a single badge wider than 560 throws a clear error', () => {
   assert.throws(() => renderToolbox([{ group: 'G', items: ['ok', 'z'.repeat(60)] }]), /"z{60}".*wide.*560/);
-  assert.doesNotThrow(() => renderToolbox([{ group: 'G', items: ['z'.repeat(45)] }])); // 45 chars is 530 wide
+  assert.doesNotThrow(() => renderToolbox([{ group: 'G', items: ['z'.repeat(45)] }])); // 45 chars is 524 wide: ceil(45 * 11.016 + 28) = ceil(523.72)
+  // Boundary, computed from the same formula: the most chars whose badge is <= 560 wide.
+  const width = (n) => Math.ceil(n * 18 * ADVANCE + 2 * 14);
+  let fits = 0;
+  while (width(fits + 1) <= 560) fits++;
+  assert.equal(fits, 48); // width(48) = ceil(556.77) = 557; width(49) = ceil(567.78) = 568
+  const [ok] = badges(renderToolbox([{ group: 'G', items: ['z'.repeat(fits)] }]));
+  assert.equal(ok.w, 557);
+  assert.doesNotThrow(() => renderToolbox([{ group: 'G', items: ['z'.repeat(fits)] }]));
+  assert.throws(() => renderToolbox([{ group: 'G', items: ['z'.repeat(fits + 1)] }]), /wide.*560/);
 });
 
 test("the monospace advance the layout assumes is pinned at 0.612 em (the measured test checks it against the font)", () => {

@@ -80,9 +80,10 @@ const badgeWidth = (item) => Math.ceil(textWidth(String(item), BADGE_SIZE) + 2 *
 const ROW_W = RIGHT - LEFT; // 560
 
 // Split widths into rows, in order, within ROW_W. First a greedy pass finds how many rows the group
-// needs; then the best split into that many rows is chosen: the narrowest widest row, and among
-// those the one with the smallest sum of squared row widths (so no stray single badge at the end
-// when a more even split fits). Returns the number of badges in each row.
+// needs; then the best split into that many rows is chosen. The DP guarantees the narrowest widest
+// row. Ties on the widest row are broken by the smallest sum of squared row widths, a heuristic that
+// tends to even the rows out (e.g. no stray single badge at the end when a more even split fits); it
+// is not a guaranteed minimum. Returns the number of badges in each row.
 function splitRows(widths) {
   const n = widths.length;
   const rowWidth = (a, b) => widths.slice(a, b).reduce((sum, w) => sum + w, 0) + BADGE_GAP * (b - a - 1);
@@ -106,6 +107,7 @@ function splitRows(widths) {
         if (!prev || rw > ROW_W) continue;
         const cand = { max: Math.max(prev.max, rw), sq: prev.sq + rw * rw, cut: j };
         const cur = best[k][i];
+        // lower widest row wins outright; on a tie, the heuristic sum of squares decides (not a guarantee)
         if (!cur || cand.max < cur.max || (cand.max === cur.max && cand.sq < cur.sq)) best[k][i] = cand;
       }
     }
