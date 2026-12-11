@@ -1,0 +1,10 @@
+{
+  "name": "mj-baltasar-developer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/",
+    "build": "node scripts/build.mjs",
+    "dials": "node scripts/update-dials.mjs"
+  }
+}
