@@ -113,12 +113,12 @@ export function renderSlimHeader({ name, kicker, title }) {
   const k = esc(kicker);
   const t = esc(title);
 
-  const slimNameSize = 46;
-  const slimTitleSize = 18;
-  const pillW = Math.round(String(title).length * slimTitleSize * RIGHTEOUS_EM + 34);
-  const pillH = 32;
-  const pillX = 398;
-  const pillY = 47;
+  const slimNameSize = 42;
+  const slimTitleSize = 16;
+  const pillW = Math.round(String(title).length * slimTitleSize * RIGHTEOUS_EM + 30);
+  const pillH = 30;
+  const pillX = 368;
+  const pillY = 48;
 
   const slimCss = `
 .burst{animation:spin 40s linear infinite}
@@ -127,10 +127,10 @@ export function renderSlimHeader({ name, kicker, title }) {
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes roll{to{transform:translateY(124px)}}
 @keyframes blink{70%{opacity:1}71%,100%{opacity:0}}
-.kick{font-family:'Space Mono Bold';font-size:13px;letter-spacing:3px;fill:${C.mustard}}
+.kick{font-family:'Space Mono Bold';font-size:11px;letter-spacing:2.4px;fill:${C.mustard}}
 .nm{font-family:'Bungee';font-size:${slimNameSize}px}
 .ttl{font-family:'Righteous';font-size:${slimTitleSize}px;fill:${C.navy}}
-.onair{font-family:'Space Mono';font-weight:400;font-size:15px;letter-spacing:1px;fill:${C.cream}}
+.onair{font-family:'Space Mono';font-weight:400;font-size:14px;letter-spacing:1px;fill:${C.cream}}
 `.trim();
 
   const body = `
@@ -152,13 +152,13 @@ export function renderSlimHeader({ name, kicker, title }) {
 <g clip-path="url(#glass)">
 <rect x="10" y="10" width="${SW - 20}" height="${SH - 20}" fill="url(#screen)"/>
 <g transform="translate(${SW / 2} ${SH / 2})"><g class="burst"><path d="${burstPath(500, 30)}" fill="${C.cream}" fill-opacity="0.06"/></g></g>
-<text class="nm" aria-hidden="true" x="42" y="83" fill="#000" fill-opacity="0.4">${n}</text>
-<text class="nm" aria-hidden="true" x="39" y="80" fill="${C.red}">${n}</text>
-<text class="nm" x="36" y="77" fill="${C.cream}">${n}</text>
+<text class="kick" x="34" y="39">${k}</text>
+<text class="nm" aria-hidden="true" x="38" y="88" fill="#000" fill-opacity="0.4">${n}</text>
+<text class="nm" aria-hidden="true" x="35" y="85" fill="${C.red}">${n}</text>
+<text class="nm" x="32" y="82" fill="${C.cream}">${n}</text>
 <rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="${pillH / 2}" fill="${C.orange}"/>
-<text class="ttl" x="${pillX + pillW / 2}" y="${pillY + 22}" text-anchor="middle">${t}</text>
-<g class="air"><circle cx="776" cy="48" r="5.5" fill="${C.red}"/><text class="onair" x="789" y="53">ON AIR</text></g>
-<text class="kick" x="862" y="82" text-anchor="end">${k}</text>
+<text class="ttl" x="${pillX + pillW / 2}" y="${pillY + 21}" text-anchor="middle">${t}</text>
+<g class="air"><circle cx="776" cy="63" r="5.5" fill="${C.red}"/><text class="onair" x="789" y="68">ON AIR</text></g>
 <rect x="0" y="-124" width="${SW}" height="248" fill="url(#lines)" class="scan"/>
 <rect x="10" y="10" width="${SW - 20}" height="${SH - 20}" fill="#fff" filter="url(#grain)" opacity="0.2" style="mix-blend-mode:overlay"/>
 <rect x="10" y="10" width="${SW - 20}" height="${SH - 20}" fill="url(#vignette)"/>

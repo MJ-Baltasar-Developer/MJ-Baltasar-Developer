@@ -13,10 +13,10 @@
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes roll{to{transform:translateY(124px)}}
 @keyframes blink{70%{opacity:1}71%,100%{opacity:0}}
-.kick{font-family:'Space Mono Bold';font-size:13px;letter-spacing:3px;fill:#e0b23c}
-.nm{font-family:'Bungee';font-size:46px}
-.ttl{font-family:'Righteous';font-size:18px;fill:#0f1b2d}
-.onair{font-family:'Space Mono';font-weight:400;font-size:15px;letter-spacing:1px;fill:#f3e7cf}
+.kick{font-family:'Space Mono Bold';font-size:11px;letter-spacing:2.4px;fill:#e0b23c}
+.nm{font-family:'Bungee';font-size:42px}
+.ttl{font-family:'Righteous';font-size:16px;fill:#0f1b2d}
+.onair{font-family:'Space Mono';font-weight:400;font-size:14px;letter-spacing:1px;fill:#f3e7cf}
 </style>
 <defs>
 <radialGradient id="screen" cx="50%" cy="45%" r="75%" fx="50%" fy="45%">
@@ -36,13 +36,13 @@
 <g clip-path="url(#glass)">
 <rect x="10" y="10" width="880" height="104" fill="url(#screen)"/>
 <g transform="translate(450 62)"><g class="burst"><path d="M0 0L500.0 0.0L497.3 52.3ZM0 0L489.1 104.0L475.5 154.5ZM0 0L456.8 203.4L433.0 250.0ZM0 0L404.5 293.9L371.6 334.6ZM0 0L334.6 371.6L293.9 404.5ZM0 0L250.0 433.0L203.4 456.8ZM0 0L154.5 475.5L104.0 489.1ZM0 0L52.3 497.3L0.0 500.0ZM0 0L-52.3 497.3L-104.0 489.1ZM0 0L-154.5 475.5L-203.4 456.8ZM0 0L-250.0 433.0L-293.9 404.5ZM0 0L-334.6 371.6L-371.6 334.6ZM0 0L-404.5 293.9L-433.0 250.0ZM0 0L-456.8 203.4L-475.5 154.5ZM0 0L-489.1 104.0L-497.3 52.3ZM0 0L-500.0 0.0L-497.3 -52.3ZM0 0L-489.1 -104.0L-475.5 -154.5ZM0 0L-456.8 -203.4L-433.0 -250.0ZM0 0L-404.5 -293.9L-371.6 -334.6ZM0 0L-334.6 -371.6L-293.9 -404.5ZM0 0L-250.0 -433.0L-203.4 -456.8ZM0 0L-154.5 -475.5L-104.0 -489.1ZM0 0L-52.3 -497.3L-0.0 -500.0ZM0 0L52.3 -497.3L104.0 -489.1ZM0 0L154.5 -475.5L203.4 -456.8ZM0 0L250.0 -433.0L293.9 -404.5ZM0 0L334.6 -371.6L371.6 -334.6ZM0 0L404.5 -293.9L433.0 -250.0ZM0 0L456.8 -203.4L475.5 -154.5ZM0 0L489.1 -104.0L497.3 -52.3Z" fill="#f3e7cf" fill-opacity="0.06"/></g></g>
-<text class="nm" aria-hidden="true" x="42" y="83" fill="#000" fill-opacity="0.4">MJ BALTASAR</text>
-<text class="nm" aria-hidden="true" x="39" y="80" fill="#b8412c">MJ BALTASAR</text>
-<text class="nm" x="36" y="77" fill="#f3e7cf">MJ BALTASAR</text>
-<rect x="398" y="47" width="321" height="32" rx="16" fill="#e8712b"/>
-<text class="ttl" x="558.5" y="69" text-anchor="middle">Software Developer / Programmer</text>
-<g class="air"><circle cx="776" cy="48" r="5.5" fill="#b8412c"/><text class="onair" x="789" y="53">ON AIR</text></g>
-<text class="kick" x="862" y="82" text-anchor="end">NOW PRESENTING</text>
+<text class="kick" x="34" y="39">NOW PRESENTING</text>
+<text class="nm" aria-hidden="true" x="38" y="88" fill="#000" fill-opacity="0.4">MJ BALTASAR</text>
+<text class="nm" aria-hidden="true" x="35" y="85" fill="#b8412c">MJ BALTASAR</text>
+<text class="nm" x="32" y="82" fill="#f3e7cf">MJ BALTASAR</text>
+<rect x="368" y="48" width="285" height="30" rx="15" fill="#e8712b"/>
+<text class="ttl" x="510.5" y="69" text-anchor="middle">Software Developer / Programmer</text>
+<g class="air"><circle cx="776" cy="63" r="5.5" fill="#b8412c"/><text class="onair" x="789" y="68">ON AIR</text></g>
 <rect x="0" y="-124" width="900" height="248" fill="url(#lines)" class="scan"/>
 <rect x="10" y="10" width="880" height="104" fill="#fff" filter="url(#grain)" opacity="0.2" style="mix-blend-mode:overlay"/>
 <rect x="10" y="10" width="880" height="104" fill="url(#vignette)"/>
