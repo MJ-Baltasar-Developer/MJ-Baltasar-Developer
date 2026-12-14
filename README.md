@@ -10,49 +10,19 @@
   I build side projects that solve everyday problems for small communities. Whatever I build or join, I care most about choosing the right architecture and frameworks.
 </p>
 
-<table>
-  <tr>
-    <td width="25%" align="center" valign="top">
-      <a href="https://github.com/MJ-Baltasar-Developer/DAGUI">
-        <img src="assets/screenshots/dagui.webp" width="100%" alt="DAGUI — 3D WebGPU dependency auditor for CS thesis projects">
-        <br><b>DAGUI</b>
-      </a>
-      <br><sub>3D WebGPU dependency auditor</sub>
-      <br><sub><code>Tauri</code> · <code>React</code> · <code>SQLite</code></sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://github.com/MJ-Baltasar-Developer/agentcompgui">
-        <img src="assets/screenshots/agentcompgui.webp" width="100%" alt="AgentCompGUI — local side-by-side AI coding agent log comparator">
-        <br><b>AgentCompGUI</b>
-      </a>
-      <br><sub>Side-by-side AI agent log diff</sub>
-      <br><sub><code>Rust</code> · <code>egui</code> · <code>143 tests</code></sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://github.com/MJ-Baltasar-Developer/moss-runner">
-        <img src="assets/screenshots/moss-run.webp" width="100%" alt="Moss-Run — Rust-to-WebAssembly offline runner game and PWA">
-        <br><b>Moss-Run</b>
-      </a>
-      <br><sub>Offline Rust-WASM runner · <a href="https://mj-baltasar-developer.github.io/moss-runner/"><b>Play</b></a></sub>
-      <br><sub><code>Rust</code> · <code>WASM</code> · <code>PWA</code></sub>
-    </td>
-    <td width="25%" align="center" valign="top">
-      <a href="https://github.com/MJ-Baltasar-Developer/Kaioken-AG">
-        <img src="assets/screenshots/kaioken-ag.webp" width="100%" alt="Kaioken-AG — prompt engineer app for the Antigravity coding agent">
-        <br><b>Kaioken-AG</b>
-      </a>
-      <br><sub>Prompt power-up for Antigravity</sub>
-      <br><sub><code>AI Agents</code> · <code>Tooling</code></sub>
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <a href="https://github.com/MJ-Baltasar-Developer/DAGUI"><img src="assets/card-dagui.svg" width="24%" alt="DAGUI — 3D WebGPU dependency auditor for CS thesis projects"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/agentcompgui"><img src="assets/card-agentcompgui.svg" width="24%" alt="AgentCompGUI — local side-by-side AI coding agent log comparator"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/moss-runner"><img src="assets/card-moss-run.svg" width="24%" alt="Moss-Run — Rust-to-WebAssembly offline runner game and PWA"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/Kaioken-AG"><img src="assets/card-kaioken-ag.svg" width="24%" alt="Kaioken-AG — prompt engineer app for the Antigravity coding agent"></a>
+</p>
 
 <p align="center">
   <img src="assets/dials.svg" width="660" alt="Live GitHub stats: public projects, releases shipped, languages">
 </p>
 
 <p align="center">
-  <sub><b>Core Stack:</b> Rust · TypeScript · JavaScript · Python · C++ · SQL · React · Vite · Three.js · WebAssembly · Node.js · PostgreSQL · SQLite · Tauri · Docker · Linux</sub>
+  <sub><b>Core Stack:</b> Rust · TypeScript · JavaScript · Python · C++ · SQL · React · Vite · Three.js · WebAssembly · Node.js · PostgreSQL · SQLite · Tauri · Docker · Linux · <a href="https://mj-baltasar-developer.github.io/moss-runner/">Play Moss-Run</a></sub>
   <br>
   <sub>I use AI coding agents as tools, and partners in crime for every system I make. I design, review and can explain every change.</sub>
 </p>

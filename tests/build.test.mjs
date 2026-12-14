@@ -28,6 +28,10 @@ const LISTED = [
   'slot-moss-run.svg',
   'slot-moss-run-play.svg',
   'slot-kaioken-ag.svg',
+  'card-dagui.svg',
+  'card-agentcompgui.svg',
+  'card-moss-run.svg',
+  'card-kaioken-ag.svg',
   'toolbox.svg',
   'signoff.svg',
 ];
@@ -85,9 +89,9 @@ test('README references the compact zero-scroll assets, 4 project screenshots, a
     assert.ok(readme.includes(`assets/${name}`), `README lacks assets/${name}`);
   }
   for (const slot of content.slots) {
-    const shot = `assets/screenshots/${slot.slug}.webp`;
-    assert.ok(readme.includes(shot), `README lacks ${shot}`);
-    assert.ok(existsSync(path.join(root, shot)), `Missing file ${shot}`);
+    const card = `assets/card-${slot.slug}.svg`;
+    assert.ok(readme.includes(card), `README lacks ${card}`);
+    assert.ok(existsSync(path.join(root, card)), `Missing file ${card}`);
   }
 });
 

@@ -199,7 +199,8 @@ function hasHiddenFirstFrame(svg) {
 
 function hasExternalRef(svg) {
   for (const m of svg.matchAll(/\b(?:href|src)\s*=\s*(["'])(.*?)\1/gi)) {
-    if (!m[2].trim().startsWith('#')) return true;
+    const val = m[2].trim();
+    if (!val.startsWith('#') && !val.startsWith('data:image/')) return true;
   }
   if (/url\(\s*["']?\s*(?:https?:|\/\/)/i.test(svg)) return true;
   if (/@import\b/i.test(svg)) return true;

@@ -7,6 +7,7 @@ import { renderHeader, renderSlimHeader } from '../src/header.mjs';
 import { renderPitch, renderPill } from '../src/pitch.mjs';
 import { renderProgrammeTitle, renderSlot, renderPlayStrip } from '../src/programme.mjs';
 import { renderToolbox, renderSignoff } from '../src/toolbox.mjs';
+import { renderProjectCard } from '../src/cards.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const assetsDir = path.join(root, 'assets');
@@ -25,6 +26,7 @@ export function renderAll() {
   };
   content.slots.forEach((slot, i) => {
     files[`slot-${slot.slug}.svg`] = renderSlot(slot, { last: i === content.slots.length - 1 });
+    files[`card-${slot.slug}.svg`] = renderProjectCard(slot);
     if (slot.play) files[`slot-${slot.slug}-play.svg`] = renderPlayStrip(slot);
   });
   files['toolbox.svg'] = renderToolbox(content.toolbox);
