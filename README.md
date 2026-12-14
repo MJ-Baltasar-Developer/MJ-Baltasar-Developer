@@ -1,37 +1,48 @@
 <p align="center">
-  <img src="assets/header.svg" width="100%" alt="NOW PRESENTING MJ BALTASAR, Software Developer / Programmer. Animated 1960s TV title card, ON AIR.">
+  <img src="assets/header-slim.svg" width="100%" alt="NOW PRESENTING MJ BALTASAR, Software Developer / Programmer. Slim animated 1960s TV broadcast banner, ON AIR.">
 </p>
 
 <p align="center">
-  <img src="assets/pitch.svg" width="600" alt="I build side projects that solve everyday problems for small communities. Whatever I build or join, I care most about choosing the right architecture and frameworks.">
+  <img src="assets/pill-open.svg" height="36" alt="OPEN TO POSITIONS">&nbsp;&nbsp;<a href="https://mj-baltasar-developer.github.io/"><img src="assets/pill-portfolio.svg" height="36" alt="Portfolio"></a>&nbsp;&nbsp;<a href="mailto:mjbaltasar0428@gmail.com"><img src="assets/pill-email.svg" height="36" alt="Email"></a>&nbsp;&nbsp;<a href="https://www.linkedin.com/in/manuel-james-baltasar-8b3575352/"><img src="assets/pill-linkedin.svg" height="36" alt="LinkedIn"></a>
+</p>
+
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top">
+      <a href="https://github.com/MJ-Baltasar-Developer/DAGUI">
+        <img src="assets/screenshots/dagui.webp" width="100%" alt="DAGUI — 3D WebGPU dependency auditor for CS thesis projects">
+        <br><b>DAGUI</b>
+      </a>
+      <br><sub>Tauri · React · WebGPU · SQLite</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="https://github.com/MJ-Baltasar-Developer/agentcompgui">
+        <img src="assets/screenshots/agentcompgui.webp" width="100%" alt="AgentCompGUI — local side-by-side AI coding agent log comparator">
+        <br><b>AgentCompGUI</b>
+      </a>
+      <br><sub>Rust · egui · Log Parsing</sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="https://github.com/MJ-Baltasar-Developer/moss-runner">
+        <img src="assets/screenshots/moss-run.webp" width="100%" alt="Moss-Run — Rust-to-WebAssembly offline runner game and PWA">
+        <br><b>Moss-Run</b>
+      </a>
+      <br><sub>Rust · WASM · PWA · <a href="https://mj-baltasar-developer.github.io/moss-runner/">Play</a></sub>
+    </td>
+    <td width="25%" align="center" valign="top">
+      <a href="https://github.com/MJ-Baltasar-Developer/Kaioken-AG">
+        <img src="assets/screenshots/kaioken-ag.webp" width="100%" alt="Kaioken-AG — prompt engineer app for the Antigravity coding agent">
+        <br><b>Kaioken-AG</b>
+      </a>
+      <br><sub>AI Agents · Prompt Tooling</sub>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="assets/dials.svg" width="740" alt="Live GitHub stats: public projects, releases shipped, languages">
 </p>
 
 <p align="center">
-  <img src="assets/pill-open.svg" alt="OPEN TO ROLES"><br>
-  <a href="mailto:mjbaltasar0428@gmail.com"><img src="assets/pill-email.svg" alt="Email"></a>&nbsp;&nbsp;<a href="https://www.linkedin.com/in/manuel-james-baltasar-8b3575352/"><img src="assets/pill-linkedin.svg" alt="LinkedIn"></a>
-</p>
-
-<p align="center">
-  <img src="assets/programme-title.svg" width="600" align="top" alt="Tonight's Programme"><br>
-  <a href="https://github.com/MJ-Baltasar-Developer/DAGUI"><img src="assets/slot-dagui.svg" width="600" align="top" alt="DAGUI. A 3D dependency auditor for Computer Science students working on their thesis. It lets them see the health and security risks of every package their project uses. Why this stack: Tauri keeps the installer small and runs the heavy scanning in native code · WebGPU keeps 10,000+ packages smooth · SQLite inside the app means it works offline, with no accounts. Next: turning it into a skill AI coding agents can use."></a><br>
-  <a href="https://github.com/MJ-Baltasar-Developer/agentcompgui"><img src="assets/slot-agentcompgui.svg" width="600" align="top" alt="AgentCompGUI. Compares two AI coding agents I use, side by side, from their own logs on your computer. It doesn't pick a winner: it shows tokens, cache reuse and context growth, and you decide what matters to you. Works best when both agents start from zero. Under the hood: decoded one agent's undocumented usage data (protobuf inside SQLite) · 143 tests on the core · nothing leaves your computer."></a><br>
-  <a href="https://github.com/MJ-Baltasar-Developer/moss-runner"><img src="assets/slot-moss-run.svg" width="600" align="top" alt="Moss-Run. Moss started as a pet living inside my Claude Code. I turned him into a desktop pet to keep me going while I work. Then I wanted to see how far he could go, so I made “Moss-Run”. Under the hood: game engine in Rust, compiled to WebAssembly · installs like an app and works offline · type a description and it draws your own runner."></a><br>
-  <a href="https://mj-baltasar-developer.github.io/moss-runner/"><img src="assets/slot-moss-run-play.svg" width="600" align="top" alt="Play Moss-Run in your browser"></a><br>
-  <a href="https://github.com/MJ-Baltasar-Developer/Kaioken-AG"><img src="assets/slot-kaioken-ag.svg" width="600" align="top" alt="Kaioken-AG. A prompt engineer app that powers up your prompts, Kaioken-style. It rewrites whatever you type into the best prompt you can give the Antigravity coding agent. Next: turning it into a skill that does this automatically."></a>
-</p>
-
-<p align="center">
-  <img src="assets/toolbox.svg" width="600" alt="Toolbox. Languages: Rust, TypeScript, JavaScript, Python, C++, SQL. Front end: React, Vite, Material UI, Three.js, WebAssembly. Back end and real-time: Node.js, Express, PostgreSQL, SQLite, WebRTC, Yjs (real-time collaboration). Desktop: Tauri, egui. Testing and ops: Jest, Playwright, Docker, Linux.">
-</p>
-
-<p align="center">
-  <img src="assets/dials.svg" width="100%" alt="Live GitHub stats: public projects, releases shipped, languages">
-</p>
-
-<p align="center">
-I use AI coding agents as tools, and partners in crime for every system I make. I design, review and can explain every change.
-</p>
-
-<p align="center">
-  <img src="assets/signoff.svg" width="600" alt="STAY TUNED · MORE BROADCASTS COMING">
+  <sub>I use AI coding agents as tools, and partners in crime for every system I make. I design, review and can explain every change.</sub>
 </p>

@@ -16,6 +16,7 @@ const read = (rel) => readFileSync(path.join(root, rel), 'utf8');
 // Every block build() writes. dials.svg is not in this list: the daily job owns it.
 const LISTED = [
   'header.svg',
+  'header-slim.svg',
   'pitch.svg',
   'pill-open.svg',
   'pill-email.svg',
@@ -72,12 +73,22 @@ test('every built SVG is well-formed XML (parsed by Python minidom)', (t) => {
   );
 });
 
-test('README references every listed asset except pill-portfolio.svg, plus dials.svg', () => {
-  for (const name of LISTED) {
-    if (name === 'pill-portfolio.svg') continue;
+test('README references the compact zero-scroll assets, 4 project screenshots, and dials.svg', () => {
+  for (const name of [
+    'header-slim.svg',
+    'pill-open.svg',
+    'pill-portfolio.svg',
+    'pill-email.svg',
+    'pill-linkedin.svg',
+    'dials.svg',
+  ]) {
     assert.ok(readme.includes(`assets/${name}`), `README lacks assets/${name}`);
   }
-  assert.ok(readme.includes('assets/dials.svg'));
+  for (const slot of content.slots) {
+    const shot = `assets/screenshots/${slot.slug}.webp`;
+    assert.ok(readme.includes(shot), `README lacks ${shot}`);
+    assert.ok(existsSync(path.join(root, shot)), `Missing file ${shot}`);
+  }
 });
 
 test('README contains content.aiLine verbatim', () => {
@@ -95,59 +106,30 @@ test('the email address appears only inside mailto: hrefs, and in no SVG under a
   }
 });
 
-test('every slot description appears in its image alt text, with its extras', () => {
+test('README links each project card to its repo, Moss-Run to its play URL, and pills to their targets', () => {
   for (const slot of content.slots) {
-    const alt = altOf(`slot-${slot.slug}.svg`);
-    assert.ok(alt.includes(attr(slot.desc)), `${slot.name}: desc missing from alt`);
-    for (const x of slot.extras) {
-      assert.ok(alt.includes(attr(`${x.label}: ${x.text}`)), `${slot.name}: extra "${x.label}" missing from alt`);
-    }
-    assert.ok(alt.startsWith(slot.name), `${slot.name}: alt does not start with the name`);
-  }
-});
-
-test('the toolbox alt text names every group and every item', () => {
-  const alt = altOf('toolbox.svg');
-  for (const { group, items } of content.toolbox) {
-    assert.ok(alt.includes(attr(`${group}: ${items.join(', ')}`)), group);
-  }
-});
-
-test('README links each slot image to its repo, the play strip to the play URL, and the pills to their targets', () => {
-  for (const slot of content.slots) {
-    assert.ok(readme.includes(`<a href="${slot.repo}"><img src="assets/slot-${slot.slug}.svg"`), `${slot.name}: wrong link`);
+    assert.ok(readme.includes(`href="${slot.repo}"`), `${slot.name}: repo link missing`);
   }
   const play = content.slots.find((s) => s.play).play;
-  assert.ok(readme.includes(`<a href="${play}"><img src="assets/slot-moss-run-play.svg"`), 'play strip not linked to play URL');
+  assert.ok(readme.includes(`href="${play}"`), 'play link missing');
+  assert.ok(readme.includes(`<a href="${content.links.portfolio}"><img src="assets/pill-portfolio.svg"`), 'portfolio pill not linked');
   assert.ok(readme.includes(`<a href="${content.links.email}"><img src="assets/pill-email.svg"`), 'email pill not linked');
   assert.ok(readme.includes(`<a href="${content.links.linkedin}"><img src="assets/pill-linkedin.svg"`), 'linkedin pill not linked');
   const openAt = readme.indexOf('<img src="assets/pill-open.svg"');
   assert.ok(openAt >= 0, 'no pill-open img');
   assert.ok(!/<a href="[^"]*">\s*$/.test(readme.slice(0, openAt)), 'pill-open is linked but should not be');
+  assert.equal(altOf('pill-open.svg'), 'OPEN TO POSITIONS');
 });
 
-test('every README <img> has a non-empty alt, the pitch alt is content.pitch, and the pills sit in two natural-size rows', () => {
+test('every README <img> has a non-empty alt and pills share one compact row', () => {
   const tags = readme.match(/<img\s[^>]*>/g) ?? [];
   assert.ok(tags.length > 0);
   for (const tag of tags) {
     const m = /\balt="([^"]*)"/.exec(tag);
     assert.ok(m && m[1].trim() !== '', `no alt: ${tag}`);
   }
-  assert.equal(altOf('pitch.svg'), attr(content.pitch));
-  // Pills stay at natural size (shrinking them to fit one phone row made them tiny on desktop).
-  // Two deliberate rows instead: the status pill, a <br>, then the two contact pills together.
-  for (const pill of ['pill-open.svg', 'pill-email.svg', 'pill-linkedin.svg']) {
-    assert.doesNotMatch(imgTag(pill), /\s(width|height)=/, `${pill} should be natural size`);
-  }
-  const row = readme.slice(readme.indexOf('pill-open.svg'), readme.indexOf('pill-email.svg'));
-  assert.match(row, /<br>/, 'OPEN TO ROLES should sit on its own row above Email and LinkedIn');
-  const contacts = readme.slice(readme.indexOf('pill-email.svg'), readme.indexOf('pill-linkedin.svg'));
-  assert.doesNotMatch(contacts, /<br>/, 'Email and LinkedIn should share a row');
-});
-
-test('README has no portfolio pill', () => {
-  assert.ok(!readme.includes('pill-portfolio.svg'));
-  assert.equal(content.links.portfolio, null);
+  const row = readme.slice(readme.indexOf('pill-open.svg'), readme.indexOf('pill-linkedin.svg'));
+  assert.doesNotMatch(row, /<br>/, 'pills should stay on one compact row');
 });
 
 // Base64 font payloads are binary, not copy: they are blanked before the scan, so a chance run of

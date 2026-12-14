@@ -34,10 +34,10 @@ test('sign-off is exact', () => {
   assert.equal(content.signoff, '◆ STAY TUNED · MORE BROADCASTS COMING ◆');
 });
 
-test('links are exact and portfolio is not yet live', () => {
+test('links are exact and portfolio is live', () => {
   assert.equal(content.links.email, 'mailto:mjbaltasar0428@gmail.com');
   assert.equal(content.links.linkedin, 'https://www.linkedin.com/in/manuel-james-baltasar-8b3575352/');
-  assert.equal(content.links.portfolio, null);
+  assert.equal(content.links.portfolio, 'https://mj-baltasar-developer.github.io/');
 });
 
 test('email appears only inside a mailto link', () => {

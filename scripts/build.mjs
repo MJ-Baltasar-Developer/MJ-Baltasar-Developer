@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { content } from '../src/content.mjs';
-import { renderHeader } from '../src/header.mjs';
+import { renderHeader, renderSlimHeader } from '../src/header.mjs';
 import { renderPitch, renderPill } from '../src/pitch.mjs';
 import { renderProgrammeTitle, renderSlot, renderPlayStrip } from '../src/programme.mjs';
 import { renderToolbox, renderSignoff } from '../src/toolbox.mjs';
@@ -15,8 +15,9 @@ const assetsDir = path.join(root, 'assets');
 export function renderAll() {
   const files = {
     'header.svg': renderHeader(content),
+    'header-slim.svg': renderSlimHeader(content),
     'pitch.svg': renderPitch(content.pitch),
-    'pill-open.svg': renderPill({ label: 'OPEN TO ROLES', variant: 'live' }),
+    'pill-open.svg': renderPill({ label: 'OPEN TO POSITIONS', variant: 'live' }),
     'pill-email.svg': renderPill({ label: 'Email', variant: 'plain', icon: 'email' }),
     'pill-linkedin.svg': renderPill({ label: 'LinkedIn', variant: 'plain', icon: 'linkedin' }),
     'pill-portfolio.svg': renderPill({ label: 'Portfolio', variant: 'plain', icon: 'portfolio' }),

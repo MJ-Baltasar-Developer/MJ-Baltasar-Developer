@@ -15,7 +15,7 @@ export const content = {
   links: {
     email: 'mailto:mjbaltasar0428@gmail.com',
     linkedin: 'https://www.linkedin.com/in/manuel-james-baltasar-8b3575352/',
-    portfolio: null,
+    portfolio: 'https://mj-baltasar-developer.github.io/',
   },
 
   slots: [

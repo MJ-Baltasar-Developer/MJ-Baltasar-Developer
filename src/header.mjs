@@ -104,3 +104,73 @@ export function renderHeader({ name, kicker, title }) {
     body,
   });
 }
+
+// Slim widescreen 900 x 124 TV banner for the zero-scroll GitHub profile README.
+export function renderSlimHeader({ name, kicker, title }) {
+  const SW = 900;
+  const SH = 124;
+  const n = esc(name);
+  const k = esc(kicker);
+  const t = esc(title);
+
+  const slimNameSize = 46;
+  const slimTitleSize = 18;
+  const pillW = Math.round(String(title).length * slimTitleSize * RIGHTEOUS_EM + 34);
+  const pillH = 32;
+  const pillX = 398;
+  const pillY = 47;
+
+  const slimCss = `
+.burst{animation:spin 40s linear infinite}
+.scan{animation:roll 6s linear infinite}
+.air{animation:blink 1.2s step-end infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes roll{to{transform:translateY(124px)}}
+@keyframes blink{70%{opacity:1}71%,100%{opacity:0}}
+.kick{font-family:'Space Mono Bold';font-size:13px;letter-spacing:3px;fill:${C.mustard}}
+.nm{font-family:'Bungee';font-size:${slimNameSize}px}
+.ttl{font-family:'Righteous';font-size:${slimTitleSize}px;fill:${C.navy}}
+.onair{font-family:'Space Mono';font-weight:400;font-size:15px;letter-spacing:1px;fill:${C.cream}}
+`.trim();
+
+  const body = `
+<defs>
+<radialGradient id="screen" cx="50%" cy="45%" r="75%" fx="50%" fy="45%">
+<stop offset="0" stop-color="#2a8fa3"/><stop offset="0.45" stop-color="#1f6c7d"/><stop offset="1" stop-color="#0f2f3d"/>
+</radialGradient>
+<radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+<stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/>
+</radialGradient>
+<pattern id="lines" width="4" height="4" patternUnits="userSpaceOnUse"><rect y="2" width="4" height="2" fill="#000" fill-opacity="0.2"/></pattern>
+<filter id="grain" x="0" y="0" width="100%" height="100%">
+<feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="1" result="n"><animate attributeName="seed" values="1;2;3" dur="1.2s" calcMode="discrete" repeatCount="indefinite"/></feTurbulence>
+<feColorMatrix type="saturate" values="0"/>
+</filter>
+<clipPath id="glass"><rect x="10" y="10" width="${SW - 20}" height="${SH - 20}" rx="22" ry="18"/></clipPath>
+</defs>
+<rect x="2" y="2" width="${SW - 4}" height="${SH - 4}" rx="26" ry="22" fill="${C.cabinet}" stroke="${C.rim}" stroke-width="4"/>
+<g clip-path="url(#glass)">
+<rect x="10" y="10" width="${SW - 20}" height="${SH - 20}" fill="url(#screen)"/>
+<g transform="translate(${SW / 2} ${SH / 2})"><g class="burst"><path d="${burstPath(500, 30)}" fill="${C.cream}" fill-opacity="0.06"/></g></g>
+<text class="nm" aria-hidden="true" x="42" y="83" fill="#000" fill-opacity="0.4">${n}</text>
+<text class="nm" aria-hidden="true" x="39" y="80" fill="${C.red}">${n}</text>
+<text class="nm" x="36" y="77" fill="${C.cream}">${n}</text>
+<rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="${pillH / 2}" fill="${C.orange}"/>
+<text class="ttl" x="${pillX + pillW / 2}" y="${pillY + 22}" text-anchor="middle">${t}</text>
+<g class="air"><circle cx="776" cy="48" r="5.5" fill="${C.red}"/><text class="onair" x="789" y="53">ON AIR</text></g>
+<text class="kick" x="862" y="82" text-anchor="end">${k}</text>
+<rect x="0" y="-124" width="${SW}" height="248" fill="url(#lines)" class="scan"/>
+<rect x="10" y="10" width="${SW - 20}" height="${SH - 20}" fill="#fff" filter="url(#grain)" opacity="0.2" style="mix-blend-mode:overlay"/>
+<rect x="10" y="10" width="${SW - 20}" height="${SH - 20}" fill="url(#vignette)"/>
+</g>`.trim();
+
+  return svgDoc({
+    width: SW,
+    height: SH,
+    title: `${name}: ${title}`,
+    desc: `Slim animated 1960s TV broadcast banner. ${kicker}, ${name}, ${title}. ON AIR.`,
+    fonts: ['Bungee', 'Righteous', 'Space Mono', 'Space Mono Bold'],
+    css: slimCss,
+    body,
+  });
+}
