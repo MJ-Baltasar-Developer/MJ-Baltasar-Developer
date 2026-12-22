@@ -25,6 +25,8 @@ const CARD_META = {
   agentcompgui: { ch: 'CH 02', tagline: 'AI agent log comparator', stack: 'RUST · EGUI · 143 TESTS' },
   'moss-run': { ch: 'CH 03', tagline: 'Rust-WASM offline runner', stack: 'RUST · WASM · PWA' },
   'kaioken-ag': { ch: 'CH 04', tagline: 'Antigravity prompt booster', stack: 'AI AGENTS · TOOLING' },
+  pondo: { ch: 'CH 05', tagline: 'Offline family money app', stack: 'ELECTRON · CAPACITOR · PWA' },
+  brannygoose: { ch: 'CH 06', tagline: 'Offline local AI IT helper', stack: 'ELECTRON · LLAMA.CPP · RAG' },
 };
 
 const CSS = `

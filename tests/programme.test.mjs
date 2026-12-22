@@ -354,7 +354,7 @@ test('a slot has square corners unless { last: true }, which rounds the bottom o
 
 test('c.slots.map(renderSlot) still works: the index argument is not options, bottoms stay square', () => {
   const mapped = content.slots.map(renderSlot);
-  assert.equal(mapped.length, 4);
+  assert.equal(mapped.length, 6);
   mapped.forEach((svg, i) => {
     assert.deepEqual(arcs(svg), [], `index ${i}`);
     assert.equal(svg, renderSlot(content.slots[i]), `index ${i}`);
@@ -362,7 +362,7 @@ test('c.slots.map(renderSlot) still works: the index argument is not options, bo
   for (const bad of [null, 0, 1, 3, 'last', true, undefined]) {
     assert.deepEqual(arcs(renderSlot(content.slots[0], bad)), [], String(bad));
   }
-  assert.equal(arcs(content.slots.map((s, i, a) => renderSlot(s, { last: i === a.length - 1 }))[3]).length, 2);
+  assert.equal(arcs(content.slots.map((s, i, a) => renderSlot(s, { last: i === a.length - 1 })).at(-1)).length, 2);
 });
 
 test('every slot uses the same time-box x and width; the box is navy and the time mustard Space Mono', () => {
@@ -506,8 +506,8 @@ test('measured: the title text sits between the starbursts at its real Bungee wi
 
 // ---- all ----
 
-test('title, all four slots and the play strip pass checkSvg, have no SMIL or script, and are under 150000 bytes', () => {
-  assert.equal(content.slots.length, 4);
+test('title, all six slots and the play strip pass checkSvg, have no SMIL or script, and are under 150000 bytes', () => {
+  assert.equal(content.slots.length, 6);
   for (const [key, svg] of Object.entries(all)) {
     assert.deepEqual(checkSvg(svg), [], key);
     assert.ok(bytes(svg) < 150000, `${key}: ${bytes(svg)}`);

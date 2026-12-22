@@ -80,6 +80,34 @@ export const content = {
       ],
       chips: ['AI AGENTS', 'PROMPT ENGINEERING', 'TOOLING'],
     },
+    {
+      time: '10:00',
+      name: 'Pondo',
+      slug: 'pondo',
+      repo: 'https://github.com/MJ-Baltasar-Developer/pondo',
+      desc: 'An offline-first personal and household budgeting app built for everyday users. It tracks monthly cashflow with visual money diagrams, a bill calendar, custom buckets, and a guided tour.',
+      extras: [
+        {
+          label: 'Why this stack',
+          text: 'exact integer centavo math with zero float drift · local IndexedDB with no accounts or cloud · ships as Windows desktop app, Android APK, and iOS/Web PWA on Cloudflare Workers.',
+        },
+      ],
+      chips: ['REACT', 'ELECTRON', 'CAPACITOR', 'PWA'],
+    },
+    {
+      time: '10:30',
+      name: 'BrannyGoose',
+      slug: 'brannygoose',
+      repo: 'https://github.com/MJ-Baltasar-Developer/brannygoose-downloads',
+      desc: 'A private, 100% offline AI IT companion built for my dad\'s daily workflow across FortiGate, 3CX, Microsoft 365, and PowerShell. Runs locally on Windows, Linux, or Android with zero cloud telemetry.',
+      extras: [
+        {
+          label: 'Under the hood',
+          text: 'bundled llama.cpp and llama.rn running Qwen3-VL and Gemma 4 on-device · reads error-screen photos offline · local Notes RAG and runbook checklists · Eco Mode keeps work laptops cool.',
+        },
+      ],
+      chips: ['ELECTRON', 'LLAMA.CPP', 'LLAMA.RN', 'LOCAL RAG'],
+    },
   ],
 
   toolbox: [
@@ -89,7 +117,7 @@ export const content = {
       group: 'Back end and real-time',
       items: ['Node.js', 'Express', 'PostgreSQL', 'SQLite', 'WebRTC', 'Yjs (real-time collaboration)'],
     },
-    { group: 'Desktop', items: ['Tauri', 'egui'] },
+    { group: 'Desktop', items: ['Tauri', 'Electron', 'egui'] },
     { group: 'Testing and ops', items: ['Jest', 'Playwright', 'Docker', 'Linux'] },
   ],
 

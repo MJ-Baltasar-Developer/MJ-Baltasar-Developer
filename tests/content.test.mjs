@@ -48,10 +48,24 @@ test('email appears only inside a mailto link', () => {
   assert.equal(mailto, 1);
 });
 
-test('slots are the four approved projects in order', () => {
-  assert.deepEqual(content.slots.map((s) => s.name), ['DAGUI', 'AgentCompGUI', 'Moss-Run', 'Kaioken-AG']);
-  assert.deepEqual(content.slots.map((s) => s.time), ['8:00', '8:30', '9:00', '9:30']);
-  assert.deepEqual(content.slots.map((s) => s.slug), ['dagui', 'agentcompgui', 'moss-run', 'kaioken-ag']);
+test('slots are the six approved projects in order', () => {
+  assert.deepEqual(content.slots.map((s) => s.name), [
+    'DAGUI',
+    'AgentCompGUI',
+    'Moss-Run',
+    'Kaioken-AG',
+    'Pondo',
+    'BrannyGoose',
+  ]);
+  assert.deepEqual(content.slots.map((s) => s.time), ['8:00', '8:30', '9:00', '9:30', '10:00', '10:30']);
+  assert.deepEqual(content.slots.map((s) => s.slug), [
+    'dagui',
+    'agentcompgui',
+    'moss-run',
+    'kaioken-ag',
+    'pondo',
+    'brannygoose',
+  ]);
 });
 
 test('every slot repo is a public MJ-Baltasar-Developer repo', () => {
@@ -63,6 +77,8 @@ test('every slot repo is a public MJ-Baltasar-Developer repo', () => {
     'https://github.com/MJ-Baltasar-Developer/agentcompgui',
     'https://github.com/MJ-Baltasar-Developer/moss-runner',
     'https://github.com/MJ-Baltasar-Developer/Kaioken-AG',
+    'https://github.com/MJ-Baltasar-Developer/pondo',
+    'https://github.com/MJ-Baltasar-Developer/brannygoose-downloads',
   ]);
 });
 
@@ -87,6 +103,8 @@ test('slot chips are the approved lists', () => {
   assert.deepEqual(content.slots[1].chips, ['EGUI', 'LOG PARSING', 'DATA VIZ']);
   assert.deepEqual(content.slots[2].chips, ['WASM', 'PWA', 'GAME LOOP']);
   assert.deepEqual(content.slots[3].chips, ['AI AGENTS', 'PROMPT ENGINEERING', 'TOOLING']);
+  assert.deepEqual(content.slots[4].chips, ['REACT', 'ELECTRON', 'CAPACITOR', 'PWA']);
+  assert.deepEqual(content.slots[5].chips, ['ELECTRON', 'LLAMA.CPP', 'LLAMA.RN', 'LOCAL RAG']);
 });
 
 test('toolbox has the five approved groups with exact items', () => {
@@ -97,7 +115,7 @@ test('toolbox has the five approved groups with exact items', () => {
       group: 'Back end and real-time',
       items: ['Node.js', 'Express', 'PostgreSQL', 'SQLite', 'WebRTC', 'Yjs (real-time collaboration)'],
     },
-    { group: 'Desktop', items: ['Tauri', 'egui'] },
+    { group: 'Desktop', items: ['Tauri', 'Electron', 'egui'] },
     { group: 'Testing and ops', items: ['Jest', 'Playwright', 'Docker', 'Linux'] },
   ]);
 });

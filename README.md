@@ -11,10 +11,13 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MJ-Baltasar-Developer/DAGUI"><img src="assets/card-dagui.svg" width="24%" alt="DAGUI — 3D WebGPU dependency auditor for CS thesis projects"></a>
-  <a href="https://github.com/MJ-Baltasar-Developer/agentcompgui"><img src="assets/card-agentcompgui.svg" width="24%" alt="AgentCompGUI — local side-by-side AI coding agent log comparator"></a>
-  <a href="https://github.com/MJ-Baltasar-Developer/moss-runner"><img src="assets/card-moss-run.svg" width="24%" alt="Moss-Run — Rust-to-WebAssembly offline runner game and PWA"></a>
-  <a href="https://github.com/MJ-Baltasar-Developer/Kaioken-AG"><img src="assets/card-kaioken-ag.svg" width="24%" alt="Kaioken-AG — prompt engineer app for the Antigravity coding agent"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/DAGUI"><img src="assets/card-dagui.svg" width="31%" alt="DAGUI — 3D WebGPU dependency auditor for CS thesis projects"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/agentcompgui"><img src="assets/card-agentcompgui.svg" width="31%" alt="AgentCompGUI — local side-by-side AI coding agent log comparator"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/moss-runner"><img src="assets/card-moss-run.svg" width="31%" alt="Moss-Run — Rust-to-WebAssembly offline runner game and PWA"></a>
+  <br>
+  <a href="https://github.com/MJ-Baltasar-Developer/Kaioken-AG"><img src="assets/card-kaioken-ag.svg" width="31%" alt="Kaioken-AG — prompt engineer app for the Antigravity coding agent"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/pondo"><img src="assets/card-pondo.svg" width="31%" alt="Pondo — offline-first personal and household budgeting app for desktop, Android, and iOS"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/brannygoose-downloads"><img src="assets/card-brannygoose.svg" width="31%" alt="BrannyGoose — private 100% offline local AI IT companion for Windows, Linux, and Android"></a>
 </p>
 
 <p align="center">
@@ -22,7 +25,7 @@
 </p>
 
 <p align="center">
-  <sub><b>Core Stack:</b> Rust · TypeScript · JavaScript · Python · C++ · SQL · React · Vite · Three.js · WebAssembly · Node.js · PostgreSQL · SQLite · Tauri · Docker · Linux · <a href="https://mj-baltasar-developer.github.io/moss-runner/">Play Moss-Run</a></sub>
+  <sub><b>Core Stack:</b> Rust · TypeScript · JavaScript · Python · C++ · SQL · React · Vite · Three.js · WebAssembly · Node.js · PostgreSQL · SQLite · Tauri · Electron · Docker · Linux · <a href="https://mj-baltasar-developer.github.io/moss-runner/">Play Moss-Run</a> · <a href="https://mj-baltasar-developer.github.io/pondo/">Get Pondo</a> · <a href="https://mj-baltasar-developer.github.io/brannygoose-downloads/">Get BrannyGoose</a></sub>
   <br>
   <sub>I use AI coding agents as tools, and partners in crime for every system I make. I design, review and can explain every change.</sub>
 </p>

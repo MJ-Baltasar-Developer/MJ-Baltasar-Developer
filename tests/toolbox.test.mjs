@@ -229,9 +229,9 @@ test('no multi-row group ends on a single badge when a more even split fits', ()
   const [rows] = rowsByGroup(renderToolbox([FIVE]), [FIVE]);
   assert.deepEqual(rows.map((r) => r.length), [2, 3]);
   assert.ok(rows.at(-1).length >= 2, `last row has ${rows.at(-1).length}: ${rows.map((r) => r.length).join('+')}`);
-  // the real toolbox: rows per group are 3+3, 3+2, 4+2, 2 and 4
+  // the real toolbox: rows per group are 3+3, 3+2, 4+2, 3 and 4
   const real = rowsByGroup(toolbox, groups).map((rs) => rs.map((r) => r.length));
-  assert.deepEqual(real, [[3, 3], [3, 2], [4, 2], [2], [4]]);
+  assert.deepEqual(real, [[3, 3], [3, 2], [4, 2], [3], [4]]);
   for (const rs of real) if (rs.length >= 2) assert.ok(rs.at(-1) >= 2, rs.join('+'));
 });
 

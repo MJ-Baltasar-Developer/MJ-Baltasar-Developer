@@ -16,8 +16,8 @@
 .chip{font-family:'Space Mono';font-size:15px;fill:#17606e}
 </style>
 <defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#0f1b2d" fill-opacity="0.07"/><circle cx="6" cy="6" r="1" fill="#0f1b2d" fill-opacity="0.07"/></pattern></defs>
-<path class="paper" d="M0 0H600V267A10 10 0 0 1 590 277H10A10 10 0 0 1 0 267Z" fill="#f3e7cf"/>
-<path d="M0 0H600V267A10 10 0 0 1 590 277H10A10 10 0 0 1 0 267Z" fill="url(#dots)"/>
+<path class="paper" d="M0 0H600V277H0Z" fill="#f3e7cf"/>
+<path d="M0 0H600V277H0Z" fill="url(#dots)"/>
 <line class="rule" x1="18" y1="1.5" x2="582" y2="1.5" stroke="#0f1b2d" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 6"/>
 <rect class="time" x="18" y="16" width="84" height="44" rx="8" ry="8" fill="#0f1b2d"/>
 <text class="tm" x="60" y="46.4" text-anchor="middle">9:30</text>
