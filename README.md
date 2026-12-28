@@ -11,12 +11,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MJ-Baltasar-Developer/DAGUI"><img src="assets/card-dagui.svg" width="31%" alt="DAGUI — 3D WebGPU dependency auditor for CS thesis projects"></a>
-  <a href="https://github.com/MJ-Baltasar-Developer/agentcompgui"><img src="assets/card-agentcompgui.svg" width="31%" alt="AgentCompGUI — local side-by-side AI coding agent log comparator"></a>
-  <a href="https://github.com/MJ-Baltasar-Developer/moss-runner"><img src="assets/card-moss-run.svg" width="31%" alt="Moss-Run — Rust-to-WebAssembly offline runner game and PWA"></a>
-  <br>
-  <a href="https://github.com/MJ-Baltasar-Developer/Kaioken-AG"><img src="assets/card-kaioken-ag.svg" width="31%" alt="Kaioken-AG — prompt engineer app for the Antigravity coding agent"></a>
   <a href="https://github.com/MJ-Baltasar-Developer/pondo"><img src="assets/card-pondo.svg" width="31%" alt="Pondo — offline-first personal and household budgeting app for desktop, Android, and iOS"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/roxas"><img src="assets/card-roxas.svg" width="31%" alt="Roxas — Claude Code plugin that learns your project first, then helps you build it"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/DAGUI"><img src="assets/card-dagui.svg" width="31%" alt="DAGUI — 3D WebGPU dependency auditor for CS thesis projects"></a>
+  <br>
+  <a href="https://github.com/MJ-Baltasar-Developer/moss-runner"><img src="assets/card-moss-run.svg" width="31%" alt="Moss-Run — Rust-to-WebAssembly offline runner game and PWA"></a>
+  <a href="https://github.com/MJ-Baltasar-Developer/Kaioken-AG"><img src="assets/card-kaioken-ag.svg" width="31%" alt="Kaioken-AG — prompt engineer app for the Antigravity coding agent"></a>
   <a href="https://github.com/MJ-Baltasar-Developer/brannygoose-downloads"><img src="assets/card-brannygoose.svg" width="31%" alt="BrannyGoose — private 100% offline local AI IT companion for Windows, Linux, and Android"></a>
 </p>
 

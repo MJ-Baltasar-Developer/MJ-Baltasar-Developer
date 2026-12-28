@@ -50,20 +50,20 @@ test('email appears only inside a mailto link', () => {
 
 test('slots are the six approved projects in order', () => {
   assert.deepEqual(content.slots.map((s) => s.name), [
+    'Pondo',
+    'Roxas',
     'DAGUI',
-    'AgentCompGUI',
     'Moss-Run',
     'Kaioken-AG',
-    'Pondo',
     'BrannyGoose',
   ]);
   assert.deepEqual(content.slots.map((s) => s.time), ['8:00', '8:30', '9:00', '9:30', '10:00', '10:30']);
   assert.deepEqual(content.slots.map((s) => s.slug), [
+    'pondo',
+    'roxas',
     'dagui',
-    'agentcompgui',
     'moss-run',
     'kaioken-ag',
-    'pondo',
     'brannygoose',
   ]);
 });
@@ -73,11 +73,11 @@ test('every slot repo is a public MJ-Baltasar-Developer repo', () => {
     assert.ok(s.repo.startsWith('https://github.com/MJ-Baltasar-Developer/'), s.name);
   }
   assert.deepEqual(content.slots.map((s) => s.repo), [
+    'https://github.com/MJ-Baltasar-Developer/pondo',
+    'https://github.com/MJ-Baltasar-Developer/roxas',
     'https://github.com/MJ-Baltasar-Developer/DAGUI',
-    'https://github.com/MJ-Baltasar-Developer/agentcompgui',
     'https://github.com/MJ-Baltasar-Developer/moss-runner',
     'https://github.com/MJ-Baltasar-Developer/Kaioken-AG',
-    'https://github.com/MJ-Baltasar-Developer/pondo',
     'https://github.com/MJ-Baltasar-Developer/brannygoose-downloads',
   ]);
 });
@@ -99,11 +99,11 @@ test('only Moss-Run has a play link, and it is the approved URL', () => {
 });
 
 test('slot chips are the approved lists', () => {
-  assert.deepEqual(content.slots[0].chips, ['TAURI', 'REACT', 'THREE.JS WEBGPU', 'SQLITE']);
-  assert.deepEqual(content.slots[1].chips, ['EGUI', 'LOG PARSING', 'DATA VIZ']);
-  assert.deepEqual(content.slots[2].chips, ['WASM', 'PWA', 'GAME LOOP']);
-  assert.deepEqual(content.slots[3].chips, ['AI AGENTS', 'PROMPT ENGINEERING', 'TOOLING']);
-  assert.deepEqual(content.slots[4].chips, ['REACT', 'ELECTRON', 'CAPACITOR', 'PWA']);
+  assert.deepEqual(content.slots[0].chips, ['REACT', 'ELECTRON', 'CAPACITOR', 'PWA']);
+  assert.deepEqual(content.slots[1].chips, ['CLAUDE CODE', 'NODE.JS', 'THREE.JS']);
+  assert.deepEqual(content.slots[2].chips, ['TAURI', 'REACT', 'THREE.JS WEBGPU', 'SQLITE']);
+  assert.deepEqual(content.slots[3].chips, ['WASM', 'PWA', 'GAME LOOP']);
+  assert.deepEqual(content.slots[4].chips, ['AI AGENTS', 'PROMPT ENGINEERING', 'TOOLING']);
   assert.deepEqual(content.slots[5].chips, ['ELECTRON', 'LLAMA.CPP', 'LLAMA.RN', 'LOCAL RAG']);
 });
 

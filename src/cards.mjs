@@ -21,11 +21,11 @@ const C = {
 };
 
 const CARD_META = {
-  dagui: { ch: 'CH 01', tagline: '3D WebGPU dep auditor', stack: 'TAURI · REACT · SQLITE' },
-  agentcompgui: { ch: 'CH 02', tagline: 'AI agent log comparator', stack: 'RUST · EGUI · 143 TESTS' },
-  'moss-run': { ch: 'CH 03', tagline: 'Rust-WASM offline runner', stack: 'RUST · WASM · PWA' },
-  'kaioken-ag': { ch: 'CH 04', tagline: 'Antigravity prompt booster', stack: 'AI AGENTS · TOOLING' },
-  pondo: { ch: 'CH 05', tagline: 'Offline family money app', stack: 'ELECTRON · CAPACITOR · PWA' },
+  pondo: { ch: 'CH 01', tagline: 'Offline family money app', stack: 'ELECTRON · CAPACITOR · PWA' },
+  roxas: { ch: 'CH 02', tagline: 'Learns your project first', stack: 'CLAUDE CODE · NODE.JS' },
+  dagui: { ch: 'CH 03', tagline: '3D WebGPU dep auditor', stack: 'TAURI · REACT · SQLITE' },
+  'moss-run': { ch: 'CH 04', tagline: 'Rust-WASM offline runner', stack: 'RUST · WASM · PWA' },
+  'kaioken-ag': { ch: 'CH 05', tagline: 'Antigravity prompt booster', stack: 'AI AGENTS · TOOLING' },
   brannygoose: { ch: 'CH 06', tagline: 'Offline local AI IT helper', stack: 'ELECTRON · LLAMA.CPP · RAG' },
 };
 

@@ -21,6 +21,34 @@ export const content = {
   slots: [
     {
       time: '8:00',
+      name: 'Pondo',
+      slug: 'pondo',
+      repo: 'https://github.com/MJ-Baltasar-Developer/pondo',
+      desc: 'An offline-first personal and household budgeting app built for everyday users. It tracks monthly cashflow with visual money diagrams, a bill calendar, custom buckets, and a guided tour.',
+      extras: [
+        {
+          label: 'Why this stack',
+          text: 'exact integer centavo math with zero float drift · local IndexedDB with no accounts or cloud · ships as Windows desktop app, Android APK, and iOS/Web PWA on Cloudflare Workers.',
+        },
+      ],
+      chips: ['REACT', 'ELECTRON', 'CAPACITOR', 'PWA'],
+    },
+    {
+      time: '8:30',
+      name: 'Roxas',
+      slug: 'roxas',
+      repo: 'https://github.com/MJ-Baltasar-Developer/roxas',
+      desc: 'A Claude Code plugin that learns your project first, then helps you build it.',
+      extras: [
+        {
+          label: 'Under the hood',
+          text: 'maps the code and the way your team already works · plans before building · a local 3D island shows each helper and what it is doing.',
+        },
+      ],
+      chips: ['CLAUDE CODE', 'NODE.JS', 'THREE.JS'],
+    },
+    {
+      time: '9:00',
       name: 'DAGUI',
       slug: 'dagui',
       repo: 'https://github.com/MJ-Baltasar-Developer/DAGUI',
@@ -38,21 +66,7 @@ export const content = {
       chips: ['TAURI', 'REACT', 'THREE.JS WEBGPU', 'SQLITE'],
     },
     {
-      time: '8:30',
-      name: 'AgentCompGUI',
-      slug: 'agentcompgui',
-      repo: 'https://github.com/MJ-Baltasar-Developer/agentcompgui',
-      desc: 'Compares two AI coding agents I use, side by side, from their own logs on your computer. It doesn\'t pick a winner: it shows tokens, cache reuse and context growth, and you decide what matters to you. Works best when both agents start from zero.',
-      extras: [
-        {
-          label: 'Under the hood',
-          text: 'decoded one agent\'s undocumented usage data (protobuf inside SQLite) · 143 tests on the core · nothing leaves your computer.',
-        },
-      ],
-      chips: ['EGUI', 'LOG PARSING', 'DATA VIZ'],
-    },
-    {
-      time: '9:00',
+      time: '9:30',
       name: 'Moss-Run',
       slug: 'moss-run',
       repo: 'https://github.com/MJ-Baltasar-Developer/moss-runner',
@@ -67,7 +81,7 @@ export const content = {
       chips: ['WASM', 'PWA', 'GAME LOOP'],
     },
     {
-      time: '9:30',
+      time: '10:00',
       name: 'Kaioken-AG',
       slug: 'kaioken-ag',
       repo: 'https://github.com/MJ-Baltasar-Developer/Kaioken-AG',
@@ -79,20 +93,6 @@ export const content = {
         },
       ],
       chips: ['AI AGENTS', 'PROMPT ENGINEERING', 'TOOLING'],
-    },
-    {
-      time: '10:00',
-      name: 'Pondo',
-      slug: 'pondo',
-      repo: 'https://github.com/MJ-Baltasar-Developer/pondo',
-      desc: 'An offline-first personal and household budgeting app built for everyday users. It tracks monthly cashflow with visual money diagrams, a bill calendar, custom buckets, and a guided tour.',
-      extras: [
-        {
-          label: 'Why this stack',
-          text: 'exact integer centavo math with zero float drift · local IndexedDB with no accounts or cloud · ships as Windows desktop app, Android APK, and iOS/Web PWA on Cloudflare Workers.',
-        },
-      ],
-      chips: ['REACT', 'ELECTRON', 'CAPACITOR', 'PWA'],
     },
     {
       time: '10:30',
